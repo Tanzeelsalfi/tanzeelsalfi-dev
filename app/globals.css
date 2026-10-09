@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root,
+[data-theme="light"] {
+  --background: #f3f0e9;
+  --paper: #e6e0d5;
+  --cream: #faf8f3;
+  --foreground: #171713;
+  --muted: #6e6a61;
+  --rust: #a5412d;
+  --line: #c9c2b6;
+  --header-bg: #f3f0e9e0;
+}
+
+[data-theme="dark"] {
+  --background: #111110;
+  --paper: #1c1c1a;
+  --cream: #181816;
+  --foreground: #f4f0e8;
+  --muted: #9c978e;
+  --rust: #e25b42;
+  --line: #2e2e2a;
+  --header-bg: #111110e0;
+}

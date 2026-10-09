@@ -60,6 +60,7 @@ export interface ProfileInfo {
   profileImage: string;
   availabilityStatus: string;
   location: string;
+  email: string;
   githubUrl: string;
   linkedinUrl: string;
   resumeUrl: string;
@@ -263,6 +264,7 @@ export const initialProfile: ProfileInfo = {
   profileImage: "/profile/tanzeel-salfi.jpeg",
   availabilityStatus: "Available for ambitious builds",
   location: "Based in Kashmir, India",
+  email: "tabish.bsr999@gmail.com",
   githubUrl: "https://github.com/Tanzeelsalfi",
   linkedinUrl: "https://linkedin.com/in/tanzeel-salfi-b93511208",
   resumeUrl: "#contact",

@@ -1192,7 +1192,24 @@ export default function AdminPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-[#2e2e2a]">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 border-t border-[#2e2e2a]">
+                <div>
+                  <label className="block text-xs font-semibold text-[#9c978e] uppercase tracking-wider mb-2">
+                    Contact / Recipient Email
+                  </label>
+                  <input
+                    type="email"
+                    value={portfolio.profile.email || ""}
+                    onChange={(e) =>
+                      setPortfolio({
+                        ...portfolio,
+                        profile: { ...portfolio.profile, email: e.target.value },
+                      })
+                    }
+                    className="w-full bg-[#111110] border border-[#2e2e2a] rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-[#e25b42]"
+                    placeholder="tabish.bsr999@gmail.com"
+                  />
+                </div>
                 <div>
                   <label className="block text-xs font-semibold text-[#9c978e] uppercase tracking-wider mb-2">
                     GitHub Profile Link

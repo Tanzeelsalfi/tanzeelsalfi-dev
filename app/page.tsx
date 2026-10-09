@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowDownRight, ArrowUpRight, Check, MapPin, CodeXml, Link as LinkIcon } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Check, MapPin, CodeXml, Link as LinkIcon, Mail } from "lucide-react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SkillGrid } from "@/components/SkillGrid";
@@ -223,6 +223,11 @@ export default function HomePage() {
               <em>Let&apos;s make it useful.</em>
             </h2>
             <div className="contact-details-list">
+              {profile.email && (
+                <a href={`mailto:${profile.email}`} className="contact-email-link">
+                  <Mail className="contact-icon" /> {profile.email}
+                </a>
+              )}
               <p className="contact-location">
                 <MapPin className="contact-icon" /> {profile.location}
               </p>
@@ -241,7 +246,7 @@ export default function HomePage() {
             </div>
           </div>
           <div className="contact-form-column">
-            <ContactForm />
+            <ContactForm recipientEmail={profile.email || "tabish.bsr999@gmail.com"} />
           </div>
         </div>
       </section>

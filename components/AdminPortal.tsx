@@ -164,7 +164,7 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
 
       const email = resolveLoginEmail(loginInput);
       const cred = await signInWithEmailAndPassword(auth, email, password);
-      if (cred.user.email !== ADMIN_EMAIL) {
+      if ((cred.user.email || "").toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
         await signOut(auth);
         setAuthError(`Only ${ADMIN_EMAIL} is authorized as admin in Firestore security rules.`);
         return;
@@ -380,6 +380,7 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
         ref={fileInputProfileRef}
         onChange={async (e) => {
           const file = e.target.files?.[0];
+          e.target.value = "";
           if (!file) return;
           const compressed = await compressImageFileToDataUrl(file, 600);
           const updated = {
@@ -396,6 +397,7 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
         ref={fileInputResumeRef}
         onChange={(e) => {
           const file = e.target.files?.[0];
+          e.target.value = "";
           if (!file) return;
           if (file.size > 650000) {
             alert("PDF/file is over 650 KB for a Firestore document. Host the PDF and paste its URL instead.");
@@ -422,6 +424,7 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
         ref={fileInputProjectRef}
         onChange={async (e) => {
           const file = e.target.files?.[0];
+          e.target.value = "";
           if (!file || !editingProject) return;
           const compressed = await compressImageFileToDataUrl(file, 640);
           setEditingProject((prev) => (prev ? { ...prev, image: compressed } : null));
@@ -435,6 +438,7 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
         ref={fileInputSkillRef}
         onChange={async (e) => {
           const file = e.target.files?.[0];
+          e.target.value = "";
           if (!file || !editingSkill) return;
           const compressed = await compressImageFileToDataUrl(file, 256);
           setEditingSkill((prev) => (prev ? { ...prev, icon: compressed } : null));
@@ -448,6 +452,7 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
         ref={fileInputImportJsonRef}
         onChange={(e) => {
           const file = e.target.files?.[0];
+          e.target.value = "";
           if (!file) return;
           const reader = new FileReader();
           reader.onload = async (ev) => {
@@ -1458,6 +1463,14 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                     e.preventDefault();
                     const slug = editingProject.slug.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-");
                     const customMd = { ...portfolio.customMarkdown };
+                    if (!editingProject.isNew && editingProject.originalSlug && editingProject.originalSlug !== slug) {
+                      delete customMd[editingProject.originalSlug];
+                      try {
+                        await deleteProjectMarkdownFromFirestore(editingProject.originalSlug);
+                      } catch {
+                        // ignore if doc didn't exist
+                      }
+                    }
                     if (editingProject.markdown.trim()) {
                       customMd[slug] = editingProject.markdown;
                     }

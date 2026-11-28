@@ -195,18 +195,46 @@ export function ProjectDetail({ slug, initialMarkdown }: ProjectDetailProps) {
           </div>
         </section>
 
-        <article className="case-markdown" dangerouslySetInnerHTML={{ __html: renderedContent }} />
+        <div className="case-grid-2col">
+          <article className="case-markdown" dangerouslySetInnerHTML={{ __html: renderedContent }} />
 
-        <section className="section-block" style={{ marginTop: "26px" }}>
-          <div className="section-header-bar">
-            <h2>Questions or feedback?</h2>
-            <span className="section-header-meta">Direct email</span>
-          </div>
-          <ContactForm
-            recipientEmail={portfolio.profile.email || "tabish.bsr999@gmail.com"}
-            buttonText="Send Message"
-          />
-        </section>
+          <aside>
+            <section className="sidebox">
+              <h3 className="sidebox-title">Project Details</h3>
+              <div className="sidebox-body">
+                <ul className="sidebar-list">
+                  <li>
+                    <strong>Name:</strong> {project.name}
+                  </li>
+                  <li>
+                    <strong>Type:</strong> {project.type}
+                  </li>
+                  <li>
+                    <strong>Stack:</strong> {project.stack}
+                  </li>
+                  {project.href && (
+                    <li>
+                      <a href={project.href} target="_blank" rel="noreferrer">
+                        Open Live Site &raquo;
+                      </a>
+                    </li>
+                  )}
+                </ul>
+              </div>
+            </section>
+
+            <section className="sidebox">
+              <h3 className="sidebox-title">Questions or Feedback?</h3>
+              <div className="sidebox-body" style={{ padding: 0 }}>
+                <ContactForm
+                  recipientEmail={portfolio.profile.email || "tabish.bsr999@gmail.com"}
+                  className="contact-box-flat"
+                  buttonText="Send Message"
+                />
+              </div>
+            </section>
+          </aside>
+        </div>
       </main>
 
       <Footer />

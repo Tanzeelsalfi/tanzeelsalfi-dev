@@ -8,13 +8,15 @@ export function Footer() {
 
   return (
     <footer className="site-footer">
-      <p>
-        &copy; 2026 {data.profile.name} &middot; {data.profile.location}
-      </p>
-      <p>
-        <a href={`mailto:${data.profile.email}`}>{data.profile.email}</a> &middot;{" "}
-        <Link href="/admin">Admin</Link> &middot; <a href="#top">Back to top &uarr;</a>
-      </p>
+      <div className="footer-inner">
+        <p>
+          &copy; 2026 {data.profile.name} &middot; {data.profile.location}
+        </p>
+        <p>
+          <a href={`mailto:${data.profile.email}`}>{data.profile.email}</a> &middot;{" "}
+          <Link href="/admin">Admin</Link> &middot; <a href="#top">Back to top &uarr;</a>
+        </p>
+      </div>
     </footer>
   );
 }

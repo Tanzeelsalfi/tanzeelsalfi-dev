@@ -154,17 +154,19 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
     return (
       <div className="page-frame">
         <header className="site-banner">
-          <div className="banner-top">
-            <div className="brand-block">
-              <Link className="brand-title" href="/">
-                <span className="brand-prompt">~/admin</span>
-                <span>{portfolio.profile.name}</span>
+          <div className="banner-inner">
+            <div className="banner-top">
+              <div className="brand-block">
+                <Link className="brand-title" href="/">
+                  <span className="brand-prompt">~/admin</span>
+                  <span>{portfolio.profile.name}</span>
+                </Link>
+                <p className="brand-subtitle">Control Panel &mdash; Authentication Required</p>
+              </div>
+              <Link href="/" className="btn-2008-secondary">
+                &laquo; Back to Site
               </Link>
-              <p className="brand-subtitle">Control Panel &mdash; Authentication Required</p>
             </div>
-            <Link href="/" className="btn-2008-secondary">
-              &laquo; Back to Site
-            </Link>
           </div>
         </header>
 
@@ -223,10 +225,12 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
         </main>
 
         <footer className="site-footer">
-          <p>&copy; 2026 {portfolio.profile.name} &middot; Admin Panel</p>
-          <p>
-            <Link href="/">Public Site</Link>
-          </p>
+          <div className="footer-inner">
+            <p>&copy; 2026 {portfolio.profile.name} &middot; Admin Panel</p>
+            <p>
+              <Link href="/">Public Site</Link>
+            </p>
+          </div>
         </footer>
       </div>
     );
@@ -353,54 +357,56 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
       {toastMessage && <div className="admin-toast">{toastMessage}</div>}
 
       <header className="site-banner">
-        <div className="banner-top">
-          <div className="brand-block">
-            <Link className="brand-title" href="/admin">
-              <span className="brand-prompt">~/admin</span>
-              <span>{portfolio.profile.name} &mdash; Control Panel</span>
-            </Link>
-            <p className="brand-subtitle">Manage projects, stack, work history, profile, and contact leads</p>
-          </div>
-          <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-            <Link href="/" target="_blank" className="btn-2008-secondary">
-              View Public Site &raquo;
-            </Link>
-            <button type="button" onClick={handleLogout} className="admin-btn-danger">
-              Log Out
-            </button>
-          </div>
-        </div>
-
-        <div className="tab-bar">
-          <nav className="tab-nav" aria-label="Admin sections">
-            {(
-              [
-                { id: "overview", label: "Overview" },
-                { id: "projects", label: `Projects (${portfolio.featured.length + portfolio.projects.length})` },
-                { id: "skills", label: `Stack (${portfolio.skills.length})` },
-                { id: "experience", label: "Experience" },
-                { id: "inbox", label: "Inbox", badge: unreadLeadsCount },
-                { id: "profile", label: "Profile" },
-                { id: "banner", label: "Banner" },
-                { id: "settings", label: "Data & Auth" },
-              ] as Array<{
-                id: "overview" | "projects" | "skills" | "experience" | "inbox" | "profile" | "banner" | "settings";
-                label: string;
-                badge?: number;
-              }>
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`tab-link ${activeTab === tab.id ? "tab-active" : ""}`}
-                style={{ cursor: "pointer" }}
-              >
-                {tab.label}
-                {tab.badge && tab.badge > 0 ? <span className="admin-badge-count">{tab.badge}</span> : null}
+        <div className="banner-inner">
+          <div className="banner-top">
+            <div className="brand-block">
+              <Link className="brand-title" href="/admin">
+                <span className="brand-prompt">~/admin</span>
+                <span>{portfolio.profile.name} &mdash; Control Panel</span>
+              </Link>
+              <p className="brand-subtitle">Manage projects, stack, work history, profile, and contact leads</p>
+            </div>
+            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+              <Link href="/" target="_blank" className="btn-2008-secondary">
+                View Public Site &raquo;
+              </Link>
+              <button type="button" onClick={handleLogout} className="admin-btn-danger">
+                Log Out
               </button>
-            ))}
-          </nav>
+            </div>
+          </div>
+
+          <div className="tab-bar">
+            <nav className="tab-nav" aria-label="Admin sections">
+              {(
+                [
+                  { id: "overview", label: "Overview" },
+                  { id: "projects", label: `Projects (${portfolio.featured.length + portfolio.projects.length})` },
+                  { id: "skills", label: `Stack (${portfolio.skills.length})` },
+                  { id: "experience", label: "Experience" },
+                  { id: "inbox", label: "Inbox", badge: unreadLeadsCount },
+                  { id: "profile", label: "Profile" },
+                  { id: "banner", label: "Banner" },
+                  { id: "settings", label: "Data & Auth" },
+                ] as Array<{
+                  id: "overview" | "projects" | "skills" | "experience" | "inbox" | "profile" | "banner" | "settings";
+                  label: string;
+                  badge?: number;
+                }>
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`tab-link ${activeTab === tab.id ? "tab-active" : ""}`}
+                  style={{ cursor: "pointer" }}
+                >
+                  {tab.label}
+                  {tab.badge && tab.badge > 0 ? <span className="admin-badge-count">{tab.badge}</span> : null}
+                </button>
+              ))}
+            </nav>
+          </div>
         </div>
       </header>
 
@@ -1708,10 +1714,12 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
       </main>
 
       <footer className="site-footer">
-        <p>&copy; 2026 {portfolio.profile.name} &middot; Admin Panel</p>
-        <p>
-          <Link href="/">Back to Public Site</Link>
-        </p>
+        <div className="footer-inner">
+          <p>&copy; 2026 {portfolio.profile.name} &middot; Admin Panel</p>
+          <p>
+            <Link href="/">Back to Public Site</Link>
+          </p>
+        </div>
       </footer>
     </div>
   );

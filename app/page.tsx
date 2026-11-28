@@ -159,20 +159,22 @@ export default function HomePage() {
               <span className="section-header-meta">Timeline</span>
             </div>
 
-            {experience.map((exp) => (
-              <article key={exp.id} className="exp-entry">
-                <div className="exp-top">
-                  <h3>{exp.role}</h3>
-                  <span className="exp-period">{exp.period}</span>
-                </div>
-                <div className="exp-company">{exp.company}</div>
-                <ul className="exp-bullets">
-                  {exp.highlights.map((hl, i) => (
-                    <li key={i}>{hl}</li>
-                  ))}
-                </ul>
-              </article>
-            ))}
+            <div className="experience-grid">
+              {experience.map((exp) => (
+                <article key={exp.id} className="exp-entry">
+                  <div className="exp-top">
+                    <h3>{exp.role}</h3>
+                    <span className="exp-period">{exp.period}</span>
+                  </div>
+                  <div className="exp-company">{exp.company}</div>
+                  <ul className="exp-bullets">
+                    {exp.highlights.map((hl, i) => (
+                      <li key={i}>{hl}</li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
+            </div>
 
             <div className="edu-box">
               <div>
@@ -190,11 +192,39 @@ export default function HomePage() {
               <h2>Contact</h2>
               <span className="section-header-meta">{profile.email}</span>
             </div>
-            <p className="contact-box-note">
-              Send a quick note using the form below or write directly to{" "}
-              <a href={`mailto:${profile.email}`}>{profile.email}</a>.
-            </p>
-            <ContactForm recipientEmail={profile.email || "tabish.bsr999@gmail.com"} />
+            <div className="contact-layout">
+              <ContactForm recipientEmail={profile.email || "tabish.bsr999@gmail.com"} />
+              <div className="contact-info-card">
+                <h3>Direct Channels</h3>
+                <p style={{ margin: "0 0 10px" }}>
+                  Send a message using the form or reach out directly via email or GitHub.
+                </p>
+                <ul className="sidebar-list">
+                  <li>
+                    <strong>Email:</strong> <a href={`mailto:${profile.email}`}>{profile.email}</a>
+                  </li>
+                  <li>
+                    <strong>Location:</strong> {profile.location}
+                  </li>
+                  {profile.githubUrl && (
+                    <li>
+                      <strong>GitHub:</strong>{" "}
+                      <a href={profile.githubUrl} target="_blank" rel="noreferrer">
+                        Tanzeelsalfi
+                      </a>
+                    </li>
+                  )}
+                  {profile.linkedinUrl && (
+                    <li>
+                      <strong>LinkedIn:</strong>{" "}
+                      <a href={profile.linkedinUrl} target="_blank" rel="noreferrer">
+                        Profile &raquo;
+                      </a>
+                    </li>
+                  )}
+                </ul>
+              </div>
+            </div>
           </section>
         </main>
 
@@ -300,7 +330,7 @@ export default function HomePage() {
               <div className="badges-2008">
                 <span className="badge-88x31 badge-88x31-blue">UTF-8</span>
                 <span className="badge-88x31">CSS 2.1/3</span>
-                <span className="badge-88x31">NO TRACKING</span>
+                <span className="badge-88x31 badge-88x31-green">NO TRACKING</span>
                 <span className="badge-88x31">STATIC HTML</span>
               </div>
             </div>

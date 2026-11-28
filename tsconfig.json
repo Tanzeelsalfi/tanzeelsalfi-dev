@@ -23,5 +23,5 @@
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules", "_backup_downloaded", "out"]
+  "exclude": ["node_modules", "_backup_downloaded", "backup-2026-version", "out"]
 }

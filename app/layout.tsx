@@ -1,44 +1,31 @@
 import type { Metadata, Viewport } from "next";
-import { Manrope, Newsreader } from "next/font/google";
 import "./globals.css";
 import "@/styles/portfolio.css";
 
-const manrope = Manrope({
-  subsets: ["latin"],
-  variable: "--font-manrope",
-  display: "swap",
-});
-
-const newsreader = Newsreader({
-  subsets: ["latin"],
-  variable: "--font-newsreader",
-  display: "swap",
-  style: ["normal", "italic"],
-});
-
 export const viewport: Viewport = {
-  themeColor: "#f3f0e9",
+  themeColor: "#2c353f",
   colorScheme: "light",
   width: "device-width",
   initialScale: 1,
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://tanzeelsalfi-dev.web.app"),
   title: "Tanzeel Salfi — AI & Backend Engineer",
   description:
-    "AI and backend engineer building secure APIs, agentic workflows, distributed systems, and production-ready intelligent products.",
+    "Personal site and project index of Tanzeel Salfi, a backend and AI engineer from Kashmir building FastAPI services, automation tools, and web apps.",
   authors: [{ name: "Tanzeel Salfi" }],
-  keywords: ["AI engineer", "backend engineer", "FastAPI", "LLM applications", "agentic AI", "Python"],
+  keywords: ["Tanzeel Salfi", "AI engineer", "backend engineer", "FastAPI", "Python", "Kashmir"],
   openGraph: {
     title: "Tanzeel Salfi — AI & Backend Engineer",
-    description: "Engineering the intelligence behind useful products.",
+    description: "Backend systems, applied AI tools, and shipped web applications.",
     type: "website",
     images: ["/profile/tanzeel-salfi.jpeg"],
   },
   twitter: {
     card: "summary",
     title: "Tanzeel Salfi — AI & Backend Engineer",
-    description: "Engineering the intelligence behind useful products.",
+    description: "Backend systems, applied AI tools, and shipped web applications.",
   },
   icons: {
     icon: [
@@ -58,10 +45,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-theme="light" className="bg-background">
-      <body className={`${manrope.variable} ${newsreader.variable} font-sans antialiased`}>
-        {children}
-      </body>
+    <html lang="en">
+      <body>{children}</body>
     </html>
   );
 }

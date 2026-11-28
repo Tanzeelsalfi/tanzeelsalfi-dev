@@ -92,8 +92,8 @@ export const initialFeatured: FeaturedProject[] = [
     index: "01",
     name: "Suhaavi AI",
     slug: "suhaavi-ai",
-    type: "AI career operating system",
-    copy: "Suhaavi AI is an intelligent career platform designed to automate every stage of the modern job search. From discovering the right opportunities to generating tailored resumes, preparing for interviews, tracking applications, and managing your professional growth, Suhaavi AI brings everything together into one seamless AI-powered…",
+    type: "Job search & career tooling",
+    copy: "A web platform for job seekers that keeps resume tailoring, job matching, interview practice, and application tracking in one workspace backed by FastAPI and PostgreSQL.",
     stack: ["FastAPI", "LLMs", "PostgreSQL", "Automation"],
     image: "/projects/suhaavi-removebg-preview.png",
     markdown: "suhaavi.md",
@@ -102,8 +102,8 @@ export const initialFeatured: FeaturedProject[] = [
     index: "02",
     name: "Lead Tuition",
     slug: "lead-tuition",
-    type: "Educational management system",
-    copy: "Lead Tuition is an enterprise-grade educational management and lead-conversion platform designed for home tutoring agencies. It digitizes the entire lifecycle of private education—from student lead capture and tutor matching to home visit GPS navigation, digital fee receipt generation with scannable QR verification, and multi-role messaging.",
+    type: "Tutoring operations platform",
+    copy: "Full-cycle web app built for a home tutoring agency. Handles parent inquiries, tutor matching, GPS visit directions, role-based messaging, and QR-verified digital fee receipts.",
     stack: ["Python", "Flask", "MongoDB Atlas", "PostgreSQL", "Vercel Serverless"],
     image: "/projects/lead_tuition-removebg-preview.png",
     markdown: "lead_tuition.md",
@@ -113,8 +113,8 @@ export const initialFeatured: FeaturedProject[] = [
     index: "03",
     name: "PredictX",
     slug: "predictx",
-    type: "AI code intelligence",
-    copy: "PredictX is an AI-powered code intelligence platform that helps developers write cleaner, faster, and more reliable software directly from the browser. Combining real-time AI coding assistance with machine learning–driven defect prediction, PredictX acts as both an intelligent coding companion and an automated code quality guardian.…",
+    type: "Code quality & bug prediction",
+    copy: "Browser-based Python code analysis tool pairing Gemini API assistance with an XGBoost defect predictor trained on NASA CM1 and KC1 metrics (Halstead, McCabe, and LOC features).",
     stack: ["Python", "XGBoost", "Static analysis", "Gemini API"],
     image: "/projects/predictx-removebg-preview.png",
     markdown: "predictx.md",
@@ -123,8 +123,8 @@ export const initialFeatured: FeaturedProject[] = [
     index: "04",
     name: "ZameenIQ JK",
     slug: "zameeniq-jk",
-    type: "Land record intelligence",
-    copy: "ZameenIQ JK is a modern land record management platform built specifically for the Jamabandi system of Jammu & Kashmir. It automates the entire workflow of downloading, extracting, indexing, and searching Jamabandi records, transforming complex government PDF documents into a fast, structured, and searchable digital database. Instead of…",
+    type: "Jamabandi record search",
+    copy: "Automates downloading, extracting, and indexing Jammu & Kashmir Jamabandi PDFs so records can be searched by owner name, Khasra, Khata, Khewat, or cultivator.",
     stack: ["PDF extraction", "Search", "Automation", "Data visualization"],
     image: "/projects/jamabandi_search-removebg-preview.png",
     markdown: "jamabandi_serach.md",
@@ -135,9 +135,9 @@ export const initialArchive: ArchiveProject[] = [
   {
     name: "Elysa Consultants",
     slug: "elysa-consultants",
-    kind: "Consultancy platform",
+    kind: "Consultancy site & CMS",
     stack: "React · Node.js · MongoDB",
-    text: "A full-stack engineering consultancy platform developed for Elysa Consultants, providing a modern digital presence alongside a custom content management system for seamless business operations. The platform enables the company to showcase projects, engineering services, team members, and career opportunities while allowing administrators…",
+    text: "Company website and custom admin dashboard for Elysa Consultants to manage projects, services, team bios, blog posts, careers, and incoming inquiries.",
     image: "/projects/Elysa_Consultants.png",
     markdown: "Elysa_Consultants.md",
     href: "https://www.elysaconsultants.com/",
@@ -145,54 +145,54 @@ export const initialArchive: ArchiveProject[] = [
   {
     name: "TruckLogs",
     slug: "trucklogs",
-    kind: "Construction logistics",
+    kind: "Site delivery & load logs",
     stack: "Flask · SQLite · Cryptography",
-    text: "TruckLogs is an intelligent logistics and load verification platform designed for construction projects, mining operations, infrastructure development, and industrial sites. It digitizes the entire truck entry and material delivery process by securely recording every load delivered while eliminating paperwork, manual errors, and…",
+    text: "Tracks truck entries and material deliveries at construction and industrial sites, issuing single-use cryptographic QR receipts to prevent duplicate claims.",
     image: "/projects/truck_logs-removebg-preview.png",
     markdown: "truck_logs.md",
   },
   {
     name: "VeriLens AI",
     slug: "verilens-ai",
-    kind: "Image forensics",
+    kind: "Image forensics utility",
     stack: "Computer vision · Batch processing",
-    text: "VeriLens AI is an advanced image forensics platform that helps investigators, journalists, researchers, security professionals, and everyday users determine whether an image has been digitally manipulated, AI-enhanced, filtered, or otherwise altered. Using modern forensic analysis techniques, VeriLens AI examines subtle digital artifacts…",
+    text: "Inspects uploaded photos for signs of cloning, retouching, filter passes, metadata tampering, or synthetic edits, with batch processing and temporary storage.",
     image: "/projects/verilens-removebg-preview.png",
     markdown: "verilens.md",
   },
   {
     name: "Loki",
     slug: "loki",
-    kind: "Streaming platform",
+    kind: "Browser media player",
     stack: "Streaming · Network routing",
-    text: "Loki is a modern browser-based streaming platform designed to deliver a seamless, high-quality movie and TV viewing experience. Built for speed, reliability, and accessibility, Loki combines an elegant interface with intelligent streaming technology to provide instant access to thousands of movies and television shows from a single…",
+    text: "Web-based movie and series player with category filtering, multi-format stream switching, proxy failover routing, and resumable downloads.",
     image: "/projects/loki-removebg-preview.png",
     markdown: "loki.md",
   },
   {
     name: "PinDNDL",
     slug: "pindndl",
-    kind: "Media utility",
+    kind: "Pinterest bulk archiver",
     stack: "Scraping · Concurrent downloads",
-    text: "PinDNDL is a high-performance Pinterest media downloader that enables users to archive entire Pinterest profiles, boards, or creators by downloading every publicly available image in bulk. Built for creators, designers, researchers, marketers, and digital archivists, PinDNDL eliminates the need to save images one at a time by automating…",
+    text: "Fetches public images from a Pinterest profile or URL in parallel, sorts files into account folders, tracks progress, and exports a ZIP archive.",
     image: "/projects/pin_dndl-removebg-preview.png",
     markdown: "pin_dndl.md",
   },
   {
     name: "AuraEdit",
     slug: "auraedit",
-    kind: "Image workspace",
+    kind: "Browser image toolkit",
     stack: "Image processing · AI",
-    text: "AuraEdit is a modern browser-based image processing platform that combines image conversion, intelligent resizing, EXIF metadata editing, and AI-powered background removal into a single, intuitive workspace. Designed for photographers, designers, developers, content creators, and digital professionals, AuraEdit streamlines everyday image…",
+    text: "Web utility for format conversion (JPEG, PNG, WebP, BMP, TIFF), resizing, EXIF metadata editing/GPS removal, and background cutout.",
     image: "/projects/ChatGPT Image Jul 18, 2026, 02_20_23 PM.png",
     markdown: "aura_edit.md",
   },
   {
     name: "FinTrace JK",
     slug: "fintrace-jk",
-    kind: "Financial analytics",
+    kind: "Bank statement parser",
     stack: "Python · Flask · SQLite · Chart.js",
-    text: "FinTrace JK is a smart financial analytics platform built specifically for J&K Bank customers, transforming static PDF bank statements into a searchable, interactive dashboard with spending insights and transaction tracking. Instead of manually browsing through months or years of statements, users can upload multiple PDFs and instantly search, filter, and analyze every…",
+    text: "Parses J&K Bank PDF statements into an SQLite database with full-text search, category filters, monthly spending charts, payment grouping, and CSV export.",
     image: "/projects/FinTrace_JK.png",
     markdown: "FinTrace_JK.md",
   },
@@ -210,11 +210,11 @@ export const initialSkills: SkillItem[] = [
   { id: "9", name: "Ruby on Rails", category: "Backend", icon: "Ruby_on_Rails-Logo.wine.png" },
   { id: "10", name: "MySQL", category: "Database", icon: "mysql.png" },
   { id: "11", name: "PostgreSQL", category: "Database", icon: "postgress.png" },
-  { id: "12", name: "Qdrant", category: "Vector database", icon: "qdrant-gb6wdekpfmtusvxcvktf.webp" },
-  { id: "13", name: "Docker", category: "Infrastructure", icon: "docker.png" },
+  { id: "12", name: "Qdrant", category: "Vector DB", icon: "qdrant-gb6wdekpfmtusvxcvktf.webp" },
+  { id: "13", name: "Docker", category: "Infra", icon: "docker.png" },
   { id: "14", name: "Azure", category: "Cloud", icon: "Microsoft_Azure.svg.webp" },
-  { id: "15", name: "Render", category: "Deployment", icon: "render-logo-png_seeklogo-532232-removebg-preview.png" },
-  { id: "16", name: "Vercel", category: "Deployment", icon: "vercel.png" },
+  { id: "15", name: "Render", category: "Hosting", icon: "render-logo-png_seeklogo-532232-removebg-preview.png" },
+  { id: "16", name: "Vercel", category: "Hosting", icon: "vercel.png" },
   { id: "17", name: "CI/CD", category: "Automation", icon: "cidi pipeline.png" },
   { id: "18", name: "Cloud APIs", category: "Integration", icon: "cloud-api.png" },
   { id: "19", name: "Claude", category: "AI model", icon: "Claude_AI_symbol.svg.webp" },
@@ -232,9 +232,9 @@ export const initialExperience: ExperienceItem[] = [
     role: "Artificial Intelligence Engineer",
     period: "Apr 2026 — Present",
     highlights: [
-      "Building production FastAPI services for AI-powered career workflows.",
-      "Designing APIs for resume optimization, job matching, and document generation.",
-      "Researching secure Playwright automation and production-ready LLM deployment.",
+      "Building FastAPI services for career and job-search workflows.",
+      "Writing APIs for resume parsing, job matching, and document export.",
+      "Working on Playwright browser automation and LLM service deployment.",
     ],
   },
   {
@@ -243,8 +243,8 @@ export const initialExperience: ExperienceItem[] = [
     role: "Machine Learning Engineer",
     period: "Sep — Dec 2025",
     highlights: [
-      "Built predictive pipelines with Scikit-learn and XGBoost.",
-      "Progressed from Data Science Intern while contributing to AI healthcare solutions.",
+      "Built predictive models and data pipelines using Scikit-learn and XGBoost.",
+      "Started as a Data Science Intern before moving to healthcare ML work.",
     ],
   },
 ];
@@ -258,12 +258,13 @@ export const initialEducation: EducationInfo = {
 
 export const initialProfile: ProfileInfo = {
   name: "Tanzeel Salfi",
-  role: "AI / BACKEND ENGINEER",
-  heroTitle: "I engineer the intelligence behind useful products.",
-  heroBio: "I design secure APIs, agentic AI workflows, and distributed systems—turning complex requirements into software people can trust.",
+  role: "AI & Backend Engineer",
+  heroTitle: "Hi, I'm Tanzeel Salfi.",
+  heroBio:
+    "I write backend services, Python automation, and applied AI tools from Kashmir, India. Below is an index of projects I've shipped, technologies I work with, and how to reach me.",
   profileImage: "/profile/tanzeel-salfi.jpeg",
-  availabilityStatus: "Available for ambitious builds",
-  location: "Based in Kashmir, India",
+  availabilityStatus: "Open to backend & AI work",
+  location: "Kashmir, India",
   email: "tabish.bsr999@gmail.com",
   githubUrl: "https://github.com/Tanzeelsalfi",
   linkedinUrl: "https://linkedin.com/in/tanzeel-salfi-b93511208",
@@ -272,11 +273,11 @@ export const initialProfile: ProfileInfo = {
 
 export const initialBanner: BannerInfo = {
   enabled: false,
-  badgeText: "ANNOUNCEMENT",
-  message: "Available for AI systems & Backend Engineering contracts.",
-  linkText: "Get in touch →",
+  badgeText: "NOTE",
+  message: "Open for backend & AI engineering work.",
+  linkText: "Contact me",
   linkUrl: "#contact",
-  variant: "gradient",
+  variant: "classic",
 };
 
 export const initialPortfolioData: PortfolioData = {
@@ -287,20 +288,11 @@ export const initialPortfolioData: PortfolioData = {
   skills: initialSkills,
   experience: initialExperience,
   education: initialEducation,
-  contactLeads: [
-    {
-      id: "lead-demo-1",
-      name: "Sarah Connor",
-      email: "sarah@techcorp.com",
-      message: "Hi Tanzeel! We are interested in your AI backend engineering background for a contract project.",
-      date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
-      read: false,
-    },
-  ],
+  contactLeads: [],
   customMarkdown: {},
 };
 
-export const STORAGE_KEY = "ts_portfolio_data_v4";
+export const STORAGE_KEY = "ts_portfolio_data_v5";
 
 let listeners: Array<() => void> = [];
 
@@ -320,42 +312,20 @@ export function getPortfolioData(): PortfolioData {
     return initialPortfolioData;
   }
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("ts_portfolio_data_v3");
+    const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return initialPortfolioData;
     const parsed = JSON.parse(raw);
-
-    // Merge featured list ensuring Lead Tuition is included
-    let featuredList = initialPortfolioData.featured;
-    if (parsed.featured && Array.isArray(parsed.featured) && parsed.featured.length > 0) {
-      const hasLead = parsed.featured.some((p: FeaturedProject) => p.slug === "lead-tuition");
-      if (hasLead) {
-        featuredList = parsed.featured;
-      } else {
-        // Insert Lead Tuition after Suhaavi AI
-        const suhaaviIdx = parsed.featured.findIndex((p: FeaturedProject) => p.slug === "suhaavi-ai");
-        const leadItem = initialPortfolioData.featured.find((p) => p.slug === "lead-tuition")!;
-        const copyList = [...parsed.featured];
-        if (suhaaviIdx !== -1) {
-          copyList.splice(suhaaviIdx + 1, 0, leadItem);
-        } else {
-          copyList.unshift(leadItem);
-        }
-        featuredList = copyList.map((item, idx) => ({
-          ...item,
-          index: String(idx + 1).padStart(2, "0"),
-        }));
-      }
-    }
 
     return {
       ...initialPortfolioData,
       ...parsed,
       profile: { ...initialPortfolioData.profile, ...(parsed.profile || {}) },
       banner: { ...initialPortfolioData.banner, ...(parsed.banner || {}) },
-      featured: featuredList,
+      featured: parsed.featured && parsed.featured.length > 0 ? parsed.featured : initialPortfolioData.featured,
       projects: parsed.projects && parsed.projects.length > 0 ? parsed.projects : initialPortfolioData.projects,
       skills: parsed.skills && parsed.skills.length > 0 ? parsed.skills : initialPortfolioData.skills,
-      experience: parsed.experience && parsed.experience.length > 0 ? parsed.experience : initialPortfolioData.experience,
+      experience:
+        parsed.experience && parsed.experience.length > 0 ? parsed.experience : initialPortfolioData.experience,
       education: parsed.education || initialPortfolioData.education,
       contactLeads: parsed.contactLeads || initialPortfolioData.contactLeads,
       customMarkdown: parsed.customMarkdown || {},

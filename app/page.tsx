@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowDownRight, ArrowUpRight, Check, MapPin, CodeXml, Link as LinkIcon, Mail } from "lucide-react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SkillGrid } from "@/components/SkillGrid";
@@ -13,245 +12,283 @@ export default function HomePage() {
   const { profile, featured, projects, skills, experience, education } = data;
 
   return (
-    <main className="site-wrapper">
-      <Header />
+    <div className="page-frame">
+      <Header activeTab="home" />
 
-      <section className="hero shell" id="top">
-        <div className="hero-kicker">
-          <span className="status-dot"></span> {profile.availabilityStatus}{" "}
-          <span>{profile.location}</span>
-        </div>
-        <div className="hero-grid">
-          <h1>
-            I engineer the <em>intelligence</em> behind useful products.
-          </h1>
-          <aside className="portrait-placeholder">
-            <img src={profile.profileImage} alt={`${profile.name}, AI and backend engineer`} />
-            <small className="portrait-tag">
-              AI / BACKEND
-              <br />
-              ENGINEER
-            </small>
-          </aside>
-        </div>
-        <div className="hero-bottom">
-          <p>{profile.heroBio}</p>
-          <div className="hero-actions">
-            <a className="button button-dark" href="#work">
-              Explore selected work <ArrowDownRight className="icon-arrow" />
-            </a>
-            <a className="text-link" href="#contact">
-              Start a conversation
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <section className="statement" id="about">
-        <div className="shell statement-grid">
-          <p className="section-index">01 / Profile</p>
-          <div>
-            <p className="statement-lead">I work where dependable backend engineering meets applied AI.</p>
-            <p className="statement-copy">
-              The goal is never AI for its own sake. It is clear architecture, careful data movement, useful
-              automation, and an experience that feels effortless on the other side.
-            </p>
-          </div>
-          <div className="principles">
-            <span>Built for production</span>
-            <span>Designed for people</span>
-            <span>Measured by outcomes</span>
-          </div>
-        </div>
-      </section>
-
-      <section className="work shell section-pad" id="work">
-        <div className="section-heading">
-          <p>02 / Selected work</p>
-          <h2>Systems with a point of view.</h2>
-        </div>
-        <div className="featured-list">
-          {featured.map((item) => (
-            <article key={item.slug} className="featured-card">
-              <Link className="featured-card-image" href={`/projects/${item.slug}`}>
-                <span className="image-label">Case study / {item.name}</span>
-                <img src={item.image} alt={`${item.name} project identity`} loading="lazy" />
-              </Link>
-              <div className="featured-card-content">
-                <span className="card-index">{item.index}</span>
-                <h3>
-                  <Link href={`/projects/${item.slug}`}>{item.name}</Link>
-                </h3>
-                <p className="card-type">{item.type}</p>
-                <p className="card-copy">{item.copy}</p>
-                <ul className="featured-card-stack">
-                  {item.stack.map((tech) => (
-                    <li key={tech}>{tech}</li>
-                  ))}
-                </ul>
-                <div style={{ display: "flex", gap: "1.25rem", alignItems: "center", flexWrap: "wrap" }}>
-                  <Link className="card-link" href={`/projects/${item.slug}`}>
-                    Read case study <ArrowUpRight className="icon-arrow" />
-                  </Link>
-                  {item.href && (
-                    <a className="card-link" href={item.href} target="_blank" rel="noreferrer">
-                      Visit live project <ArrowUpRight className="icon-arrow" />
-                    </a>
-                  )}
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="archive shell section-pad">
-        <div className="section-heading">
-          <p>03 / Project index</p>
-          <h2>More things I&apos;ve made.</h2>
-        </div>
-        <div className="project-index">
-          {projects.map((proj, idx) => {
-            const rowNum = String(idx + featured.length + 1).padStart(2, "0");
-            return (
-              <details key={proj.slug} className="project-row" open>
-                <summary>
-                  <span className="row-number">{rowNum}</span>
-                  <strong>{proj.name}</strong>
-                  <span>{proj.kind}</span>
-                  <ArrowDownRight className="icon-arrow" />
-                </summary>
-                <div className="project-detail">
-                  <img src={proj.image} alt={`${proj.name} logo`} loading="lazy" />
-                  <div>
-                    <p>{proj.text}</p>
-                    <span>{proj.stack}</span>
-                  </div>
-                  <div className="project-links">
-                    <Link href={`/projects/${proj.slug}`}>
-                      Read case study <ArrowUpRight className="icon-arrow" />
-                    </Link>
-                    {proj.href && (
-                      <a href={proj.href} target="_blank" rel="noreferrer">
-                        Visit live project <ArrowUpRight className="icon-arrow" />
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </details>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="capabilities section-pad">
-        <div className="shell">
-          <div className="section-heading">
-            <p>04 / Tools &amp; skills</p>
-            <h2>The stack I build with.</h2>
-          </div>
-          <SkillGrid skills={skills} />
-        </div>
-      </section>
-
-      <section className="experience shell section-pad" id="experience">
-        <div className="section-heading">
-          <p>05 / Experience</p>
-          <h2>Learning by shipping.</h2>
-        </div>
-        <div className="timeline">
-          {experience.map((exp) => (
-            <article key={exp.id}>
-              <div>
-                <span>{exp.period}</span>
-                <h3>{exp.role}</h3>
-                <p>{exp.company}</p>
-              </div>
-              <ul>
-                {exp.highlights.map((hl, i) => (
-                  <li key={i}>
-                    <Check className="check-icon" />
-                    {hl}
-                  </li>
-                ))}
-              </ul>
-            </article>
-          ))}
-        </div>
-        <div className="education-card">
-          <div>
-            <span>Education</span>
-            <h3>{education.degree}</h3>
-            <p>
-              {education.school} · {education.period}
-            </p>
-          </div>
-          <div className="credential-mark">
-            {education.mark}
-            <small>
-              Computer
-              <br />
-              Science
-            </small>
-          </div>
-        </div>
-      </section>
-
-      <section className="resume shell">
-        <div>
-          <p className="section-index">06 / Résumé</p>
-          <h2>Production-minded AI and backend engineering.</h2>
-        </div>
-        <div className="resume-highlights">
-          <span>FastAPI &amp; distributed services</span>
-          <span>LLM applications &amp; agentic AI</span>
-          <span>Machine learning pipelines</span>
-          <span>Browser automation</span>
-        </div>
-        <a className="button button-dark" href={profile.resumeUrl || "#contact"}>
-          Request résumé <ArrowUpRight className="icon-arrow" />
-        </a>
-      </section>
-
-      <section className="contact" id="contact">
-        <div className="shell contact-grid">
-          <div className="contact-meta-column">
-            <p className="section-index">07 / Contact</p>
-            <h2>
-              Have a hard problem?
-              <br />
-              <em>Let&apos;s make it useful.</em>
-            </h2>
-            <div className="contact-details-list">
-              {profile.email && (
-                <a href={`mailto:${profile.email}`} className="contact-email-link">
-                  <Mail className="contact-icon" /> {profile.email}
+      <div className="content-columns">
+        <main className="main-column">
+          <section className="intro-note" id="about">
+            <h1>{profile.heroTitle}</h1>
+            <p>{profile.heroBio}</p>
+            <div className="intro-links">
+              <a href="#work" className="btn-2008">
+                Browse Projects &raquo;
+              </a>
+              <a href="#contact" className="btn-2008-secondary">
+                Get in Touch
+              </a>
+              {profile.githubUrl && (
+                <a href={profile.githubUrl} target="_blank" rel="noreferrer">
+                  github.com/Tanzeelsalfi &raquo;
                 </a>
               )}
-              <p className="contact-location">
-                <MapPin className="contact-icon" /> {profile.location}
+            </div>
+          </section>
+
+          <section className="section-block" id="work">
+            <div className="section-header-bar">
+              <h2>Selected Projects</h2>
+              <span className="section-header-meta">{featured.length} featured builds</span>
+            </div>
+
+            <div className="project-list">
+              {featured.map((item) => (
+                <article key={item.slug} className="project-entry">
+                  <Link href={`/projects/${item.slug}`} className="project-thumb">
+                    <img src={item.image} alt={`${item.name} logo`} loading="lazy" />
+                  </Link>
+                  <div className="project-body">
+                    <div className="project-title-row">
+                      <h3>
+                        <Link href={`/projects/${item.slug}`}>{item.name}</Link>
+                      </h3>
+                      <span className="project-kind-tag">
+                        #{item.index} &middot; {item.type}
+                      </span>
+                    </div>
+                    <p className="project-copy">{item.copy}</p>
+                    <div className="tag-row">
+                      {item.stack.map((tech) => (
+                        <span key={tech} className="mono-tag">
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                    <div className="project-actions">
+                      <Link href={`/projects/${item.slug}`} className="btn-2008-secondary">
+                        Read Writeup &raquo;
+                      </Link>
+                      {item.href && (
+                        <a href={item.href} target="_blank" rel="noreferrer">
+                          Live Site &raquo;
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <section className="section-block" id="archive">
+            <div className="section-header-bar">
+              <h2>More Software &amp; Utilities</h2>
+              <span className="section-header-meta">Archive index</span>
+            </div>
+
+            <div className="table-wrap">
+              <table className="archive-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Project</th>
+                    <th>Category</th>
+                    <th>Stack</th>
+                    <th>Links</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {projects.map((proj, idx) => {
+                    const rowNum = String(idx + featured.length + 1).padStart(2, "0");
+                    return (
+                      <tr key={proj.slug}>
+                        <td>
+                          <code>{rowNum}</code>
+                        </td>
+                        <td>
+                          <Link href={`/projects/${proj.slug}`} className="table-proj-name">
+                            {proj.name}
+                          </Link>
+                          <div className="table-proj-summary">{proj.text}</div>
+                        </td>
+                        <td>{proj.kind}</td>
+                        <td>{proj.stack}</td>
+                        <td className="table-links">
+                          <Link href={`/projects/${proj.slug}`}>Notes &raquo;</Link>
+                          {proj.href && (
+                            <a href={proj.href} target="_blank" rel="noreferrer">
+                              Live &raquo;
+                            </a>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section className="section-block" id="stack">
+            <div className="section-header-bar">
+              <h2>Tools &amp; Technologies</h2>
+              <span className="section-header-meta">{skills.length} items</span>
+            </div>
+            <SkillGrid skills={skills} />
+          </section>
+
+          <section className="section-block" id="experience">
+            <div className="section-header-bar">
+              <h2>Work Experience &amp; Education</h2>
+              <span className="section-header-meta">Timeline</span>
+            </div>
+
+            {experience.map((exp) => (
+              <article key={exp.id} className="exp-entry">
+                <div className="exp-top">
+                  <h3>{exp.role}</h3>
+                  <span className="exp-period">{exp.period}</span>
+                </div>
+                <div className="exp-company">{exp.company}</div>
+                <ul className="exp-bullets">
+                  {exp.highlights.map((hl, i) => (
+                    <li key={i}>{hl}</li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+
+            <div className="edu-box">
+              <div>
+                <strong>{education.degree}</strong>
+                <span>
+                  {education.school} &middot; {education.period}
+                </span>
+              </div>
+              <div className="edu-stamp">{education.mark}</div>
+            </div>
+          </section>
+
+          <section className="section-block" id="contact">
+            <div className="section-header-bar">
+              <h2>Contact</h2>
+              <span className="section-header-meta">{profile.email}</span>
+            </div>
+            <p className="contact-box-note">
+              Send a quick note using the form below or write directly to{" "}
+              <a href={`mailto:${profile.email}`}>{profile.email}</a>.
+            </p>
+            <ContactForm recipientEmail={profile.email || "tabish.bsr999@gmail.com"} />
+          </section>
+        </main>
+
+        <aside className="sidebar-column" aria-label="Sidebar">
+          <section className="sidebox">
+            <h3 className="sidebox-title">About Me</h3>
+            <div className="sidebox-body">
+              <div className="sidebar-profile">
+                <img
+                  src={profile.profileImage}
+                  alt={profile.name}
+                  className="sidebar-portrait"
+                />
+                <div className="sidebar-profile-meta">
+                  <strong>{profile.name}</strong>
+                  <span>{profile.role}</span>
+                  <span>{profile.location}</span>
+                </div>
+              </div>
+              <p style={{ margin: "6px 0 0" }}>
+                B.Tech Computer Science graduate (University of Kashmir). Writing Python APIs, web
+                apps, and practical AI tooling.
               </p>
-              <div className="contact-socials">
+            </div>
+          </section>
+
+          <section className="sidebox">
+            <h3 className="sidebox-title">Elsewhere</h3>
+            <div className="sidebox-body">
+              <ul className="sidebar-list">
                 {profile.githubUrl && (
-                  <a href={profile.githubUrl} target="_blank" rel="noreferrer">
-                    <CodeXml className="contact-icon" /> GitHub
-                  </a>
+                  <li>
+                    &raquo;{" "}
+                    <a href={profile.githubUrl} target="_blank" rel="noreferrer">
+                      GitHub (Tanzeelsalfi)
+                    </a>
+                  </li>
                 )}
                 {profile.linkedinUrl && (
-                  <a href={profile.linkedinUrl} target="_blank" rel="noreferrer">
-                    <LinkIcon className="contact-icon" /> LinkedIn
-                  </a>
+                  <li>
+                    &raquo;{" "}
+                    <a href={profile.linkedinUrl} target="_blank" rel="noreferrer">
+                      LinkedIn Profile
+                    </a>
+                  </li>
                 )}
+                <li>
+                  &raquo; <a href={`mailto:${profile.email}`}>{profile.email}</a>
+                </li>
+                <li>
+                  &raquo;{" "}
+                  <a href="https://leadhometuition.com/" target="_blank" rel="noreferrer">
+                    leadhometuition.com
+                  </a>
+                </li>
+                <li>
+                  &raquo;{" "}
+                  <a href="https://www.elysaconsultants.com/" target="_blank" rel="noreferrer">
+                    elysaconsultants.com
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </section>
+
+          <section className="sidebox">
+            <h3 className="sidebox-title">On This Page</h3>
+            <div className="sidebox-body">
+              <ul className="sidebar-list">
+                <li>
+                  <a href="#about">01. Overview</a>
+                </li>
+                <li>
+                  <a href="#work">02. Selected Projects</a>
+                </li>
+                <li>
+                  <a href="#archive">03. Software Archive</a>
+                </li>
+                <li>
+                  <a href="#stack">04. Tools &amp; Stack</a>
+                </li>
+                <li>
+                  <a href="#experience">05. Experience &amp; Education</a>
+                </li>
+                <li>
+                  <a href="#contact">06. Contact Form</a>
+                </li>
+              </ul>
+            </div>
+          </section>
+
+          <section className="sidebox">
+            <h3 className="sidebox-title">Colophon</h3>
+            <div className="sidebox-body">
+              <p style={{ margin: 0 }}>
+                Plain HTML/CSS layout inspired by 2008 personal dev sites. Static export, zero
+                analytics, no popup bloat.
+              </p>
+              <div className="badges-2008">
+                <span className="badge-88x31 badge-88x31-blue">UTF-8</span>
+                <span className="badge-88x31">CSS 2.1/3</span>
+                <span className="badge-88x31">NO TRACKING</span>
+                <span className="badge-88x31">STATIC HTML</span>
               </div>
             </div>
-          </div>
-          <div className="contact-form-column">
-            <ContactForm recipientEmail={profile.email || "tabish.bsr999@gmail.com"} />
-          </div>
-        </div>
-      </section>
+          </section>
+        </aside>
+      </div>
 
       <Footer />
-    </main>
+    </div>
   );
 }

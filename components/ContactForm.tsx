@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Send, CheckCircle2, AlertCircle, LoaderCircle, Mail } from "lucide-react";
 import { addContactLead } from "@/lib/portfolio-data";
 
 interface ContactFormProps {
@@ -47,7 +46,7 @@ export function ContactForm({
           name,
           email,
           message,
-          _subject: `New Portfolio Inquiry from ${name} (${email})`,
+          _subject: `Portfolio Inquiry from ${name} (${email})`,
           _template: "table",
           _captcha: "false",
         }),
@@ -62,7 +61,6 @@ export function ContactForm({
         setStatus("activation_needed");
         form.reset();
       } else {
-        // Fallback: the lead was saved in admin storage
         setStatus("success");
         form.reset();
       }
@@ -73,44 +71,35 @@ export function ContactForm({
   };
 
   const mailtoUrl = `mailto:${recipientEmail}?subject=${encodeURIComponent(
-    `Portfolio Inquiry from ${lastSubmitted.name || "Client"}`
+    `Portfolio Inquiry from ${lastSubmitted.name || "Visitor"}`
   )}&body=${encodeURIComponent(
     `Name: ${lastSubmitted.name}\nEmail: ${lastSubmitted.email}\n\nMessage:\n${lastSubmitted.message}`
   )}`;
 
   return (
-    <div className={`contact-form-wrapper ${className}`}>
+    <div className={`contact-box ${className}`}>
       {status === "success" ? (
         <div className="contact-form-success">
-          <CheckCircle2 className="success-icon" />
-          <h3>Message Sent!</h3>
-          <p>Thank you for reaching out. Your message has been sent to <strong>{recipientEmail}</strong> and I will reply as soon as possible.</p>
-          <button
-            type="button"
-            className="button button-light"
-            style={{ marginTop: "1rem" }}
-            onClick={() => setStatus("idle")}
-          >
-            Send Another Message
+          <h3>Message Sent</h3>
+          <p>
+            Thanks for writing. Your message was sent to <strong>{recipientEmail}</strong>.
+          </p>
+          <button type="button" className="btn-2008-secondary" onClick={() => setStatus("idle")}>
+            Send another message
           </button>
         </div>
       ) : status === "activation_needed" ? (
         <div className="contact-form-success">
-          <CheckCircle2 className="success-icon" />
-          <h3>Message Recorded!</h3>
+          <h3>Message Recorded</h3>
           <p>
-            An activation email from FormSubmit has been sent to <strong>{recipientEmail}</strong>.
-            Click the one-time &quot;Activate Form&quot; button in your inbox to enable automated message deliveries.
+            FormSubmit needs one-time activation in <strong>{recipientEmail}</strong>. You can also send directly via
+            your email client:
           </p>
-          <div style={{ marginTop: "1.25rem", display: "flex", gap: "0.75rem", flexWrap: "wrap", justifyContent: "center" }}>
-            <a href={mailtoUrl} className="button button-light">
-              Send via Email App <Mail className="button-icon" />
+          <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginTop: "8px" }}>
+            <a href={mailtoUrl} className="btn-2008">
+              Open Email Client
             </a>
-            <button
-              type="button"
-              className="button button-dark"
-              onClick={() => setStatus("idle")}
-            >
+            <button type="button" className="btn-2008-secondary" onClick={() => setStatus("idle")}>
               Back to Form
             </button>
           </div>
@@ -118,72 +107,49 @@ export function ContactForm({
       ) : (
         <form onSubmit={handleSubmit} className="contact-form">
           <div className="form-group">
-            <label htmlFor="form-name">Name</label>
+            <label htmlFor="form-name">Your Name:</label>
             <input
               type="text"
               id="form-name"
               name="name"
               required
-              placeholder="Your name"
+              placeholder="Jane Doe"
               disabled={status === "submitting"}
               suppressHydrationWarning
             />
           </div>
           <div className="form-group">
-            <label htmlFor="form-email">Email</label>
+            <label htmlFor="form-email">Email Address:</label>
             <input
               type="email"
               id="form-email"
               name="email"
               required
-              placeholder="name@example.com"
+              placeholder="you@example.com"
               disabled={status === "submitting"}
               suppressHydrationWarning
             />
           </div>
           <div className="form-group">
-            <label htmlFor="form-message">Message</label>
+            <label htmlFor="form-message">Message:</label>
             <textarea
               id="form-message"
               name="message"
               required
               rows={4}
-              placeholder="Tell me about your project, idea, or role..."
+              placeholder="Project details, role, or question..."
               disabled={status === "submitting"}
               suppressHydrationWarning
             />
           </div>
-          {status === "error" && (
-            <div className="contact-form-error">
-              <AlertCircle className="error-icon" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
-          <button
-            type="submit"
-            className="button button-light form-submit-button"
-            disabled={status === "submitting"}
-          >
-            {status === "submitting" ? (
-              <>
-                <LoaderCircle className="animate-spin" /> Sending to {recipientEmail}...
-              </>
-            ) : (
-              <>
-                {buttonText} <Send className="button-icon" />
-              </>
-            )}
-          </button>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "0.25rem" }}>
-            <span style={{ fontSize: "0.72rem", color: "var(--cream)", opacity: 0.7 }}>
-              Delivers directly to {recipientEmail}
+          {status === "error" && <div className="contact-form-error">{errorMessage}</div>}
+          <div className="contact-form-footer">
+            <button type="submit" className="btn-2008" disabled={status === "submitting"}>
+              {status === "submitting" ? "Sending..." : buttonText}
+            </button>
+            <span className="contact-form-hint">
+              Or email <a href={`mailto:${recipientEmail}`}>{recipientEmail}</a> directly
             </span>
-            <a
-              href={`mailto:${recipientEmail}`}
-              style={{ fontSize: "0.72rem", color: "var(--cream)", textDecoration: "underline", opacity: 0.85 }}
-            >
-              Open in Mail app →
-            </a>
           </div>
         </form>
       )}

@@ -1,59 +1,45 @@
 # Lead Tuition
 
-### **Home Tutoring & Educational Management System**
-
-Lead Tuition is an enterprise-grade, full-cycle private educational management and lead-conversion platform designed specifically for home-tutoring agencies. It digitizes the entire lifecycle of private education: from inbound student lead capture and tutor job recruitment to student-teacher matching, home visit GPS navigation, digital fee receipt generation with scannable QR verification, and real-time multi-role communication.
-
-Traditional private tutoring agencies face immense operational overhead with scattered leads across messy phone calls and WhatsApp chats, manual tutor matching, unverified paper receipts prone to loss or tampering, and fragmented communications leading to missed updates and scheduling friction. Lead Tuition solves these challenges by providing a unified, secure web ecosystem tailored for tutoring companies, academic consultancies, and private tutoring networks.
+Lead Tuition is a full-cycle operations and lead-management web application built for a private home-tutoring agency ([leadhometuition.com](https://leadhometuition.com/)). It replaces manual phone logs, scattered WhatsApp threads, and paper receipts with dedicated workflows for parents, tutors, and coordinators.
 
 ---
 
-## System Architecture & How It Works
+## Architecture & Workflows
 
-Instead of disjointed spreadsheets and communication tools, Lead Tuition unifies every stakeholder into dedicated, role-based workflows backed by automated pipelines.
+### Inbound Student & Tutor Forms
+Parents submit student grade, subjects, preferred timings, street address, and a GPS pin. Forms enforce client-side domain checks, disposable-email blocking, and phone regex validation. Prospective tutors submit qualifications, subjects, and resume PDFs. Python's `smtplib` and MIME engine send confirmation emails to parents and coordinator alerts.
 
-### Inbound Funnel & Student Lead Ingestion
-Parents submit student details including grade, subjects, visit timing, doorstep street address, and live GPS map pin with instant client-side domain verification, disposable email blacklisting, and regex telephone formatting. Prospective tutors apply through dedicated career forms with qualifications, subject expertise, and resume uploads. Backed by Python's smtplib and MIME engine, the system dispatches branded confirmation emails to parents and instant alert digests to academic coordinators.
+### Admin Dispatch & Conversion
+Coordinators track leads through `Pending`, `Contacted`, `Converted`, and `Archived` stages. Converting a lead creates a hashed parent account and child profile records, then links matched tutors with fee and schedule terms.
 
-### Admin Dispatch & Automated Conversion
-Centralized pipeline where administrators monitor leads through active status stages (Pending, Contacted, Converted, Archived). Converting a lead with one click automatically creates a hashed parent user account and generates sibling/child profile records. Academic coordinators pair qualified instructors directly to children with custom fee structures, frequency, and scheduling notes.
+### Parent Portal
+Parents manage multiple children under one household account, inspect assigned tutor profiles, update home GPS coordinates, and view digital fee vouchers and PDF-ready receipts.
 
-### Parent Portal & Family Command Center
-Parents manage multiple learners under a single household account, review assigned tutor qualifications, update doorstep GPS coordinates for easy navigation, and track complete financial history with one-click viewing of digital fee vouchers and PDF-ready receipts.
+### Teacher Dashboard & GPS Directions
+Tutors view active student assignments, parent contacts, and schedules, launch turn-by-turn Google Maps directions directly to the student's address, and submit date-ranged leave requests.
 
-### Teacher Dashboard & Turn-by-Turn GPS
-Assigned instructors view active student rosters, household addresses, parent contact numbers, and subject curricula. With one tap, tutors launch turn-by-turn Google Maps navigation directly to the student's doorstep. Instructors also submit date-ranged leave requests with live approval tracking.
+### Conditional-Cached Messaging
+Role-aware messaging between Admin, Teacher, and Parent uses HTTP conditional caching with in-memory ETags and `Last-Modified` timestamps to keep polling responsive while cutting database reads in serverless deployments.
 
-### High-Efficiency Real-Time Messaging
-Role-aware instant messaging connecting Admin, Teacher, and Parent. The chat engine implements conditional HTTP caching with in-memory ETags and last-modified timestamps, drastically reducing database read operations while maintaining real-time responsiveness in serverless runtimes.
-
-### Digital Receipts & QR Verification Engine
-Each payment generates a unique, tamper-proof cryptographic receipt token and sequential receipt number. Embedded scannable QR codes allow parents, administrators, or auditors to publicly verify payment authenticity, student name, and billing details without requiring a portal login.
+### QR-Verified Fee Receipts
+Each payment produces a sequential receipt number and a cryptographic verification token embedded in a scannable QR code so parents or auditors can verify authenticity without logging in.
 
 ---
 
-## Key Technical Innovations
+## Technical Details
 
-* ⚡ Dual-Engine Persistence: Seamlessly runs on MongoDB Atlas with atomic sequence generators or PostgreSQL via psycopg2.
-* ⚡ Serverless-Ready WSGI: Custom VercelPathFixMiddleware dynamically normalizes path rewrites and handles reverse-proxy HTTPS headers (ProxyFix) for zero-cold-start deployment on Vercel.
-* ⚡ Media Cloud Integration: Automatic Cloudinary integration for persistent profile photos, cropper exports, and resume PDFs when running on ephemeral/read-only serverless filesystems.
-* ⚡ Anti-Spam & Multi-Layer Validation: Multi-layer defensive security including honeypot inputs, blacklisted throwaway email domains, and rate-limiting safeguards.
-* ⚡ Low-Footprint Polling Cache: In-memory timestamp and ETag cache layer prevents database connection thrashing and protects database quotas under heavy chat polling.
-* ⚡ Dynamic QR Verification Engine: Cryptographic payment verification token and QR code generator using Pillow and qrcode.
-
----
-
-## Core Technology Stack
-
-* 🐍 Backend: Python 3.9+, Flask, Werkzeug, Gunicorn
-* 🗄️ Databases: MongoDB Atlas (pymongo, certifi) & PostgreSQL (psycopg2)
-* 📄 Document & QR Processing: Pillow, QRCode, Cloudinary Python SDK
-* 📧 Email Delivery: Python smtplib, MIME engine with TLS
-* 🎨 Frontend: Vanilla HTML5, Semantic CSS3, Glassmorphism, FontAwesome 6, Vanilla JS & Geolocation API
-* ☁️ Deployment & Cloud: Vercel Serverless Functions, GitHub Actions
+* **Dual Persistence:** Supports MongoDB Atlas (`pymongo`, `certifi`) with atomic sequence counters and PostgreSQL (`psycopg2`).
+* **Serverless WSGI:** Custom `VercelPathFixMiddleware` normalizes path rewrites and `ProxyFix` headers for Vercel Serverless Functions.
+* **Media Storage:** Cloudinary integration stores profile images, cropped photos, and resume PDFs off ephemeral serverless filesystems.
+* **Spam Protection:** Honeypot fields, disposable email domain blacklists, and rate limiting.
+* **Receipt Generation:** `Pillow` and `qrcode` for dynamic QR payment receipts.
 
 ---
 
-## Why Lead Tuition?
+## Tech Stack
 
-Lead Tuition transforms traditional private tutoring operations into a modern, automated digital enterprise. By eliminating lost paper receipts, streamlining instructor-student matching, and providing tamper-proof QR payment verification, it delivers trust, operational efficiency, and a world-class educational experience to parents, teachers, and agency coordinators.
+* **Backend:** Python 3.9+, Flask, Werkzeug, Gunicorn
+* **Databases:** MongoDB Atlas, PostgreSQL
+* **Media & Mail:** Cloudinary SDK, Pillow, QRCode, `smtplib`
+* **Frontend:** HTML5, CSS3, Vanilla JavaScript, Geolocation API
+* **Hosting:** Vercel Serverless Functions, GitHub Actions

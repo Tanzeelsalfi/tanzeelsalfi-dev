@@ -6,12 +6,14 @@ export function Footer() {
   const data = usePortfolioData();
 
   return (
-    <footer className="footer">
-      <div className="shell">
-        <p>© 2026 {data.profile.name}</p>
-        <p>AI systems · Backend engineering · Kashmir</p>
-        <a href="#top">Back to top ↑</a>
-      </div>
+    <footer className="site-footer">
+      <p>
+        &copy; 2026 {data.profile.name} &middot; {data.profile.location}
+      </p>
+      <p>
+        <a href={`mailto:${data.profile.email}`}>{data.profile.email}</a> &middot;{" "}
+        <a href="#top">Back to top &uarr;</a>
+      </p>
     </footer>
   );
 }

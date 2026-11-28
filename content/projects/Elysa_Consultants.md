@@ -1,28 +1,27 @@
-# Elysa Consultants – Engineering Consultancy Platform
+# Elysa Consultants
 
-A full-stack engineering consultancy platform developed for **Elysa Consultants**, providing a modern digital presence alongside a custom content management system for seamless business operations. The platform enables the company to showcase projects, engineering services, team members, and career opportunities while allowing administrators to manage all website content through a secure dashboard.
+A company website and custom content management system built for **Elysa Consultants** ([elysaconsultants.com](https://www.elysaconsultants.com/)).
 
-In addition to the public-facing website, I developed a comprehensive admin panel for managing projects, blog posts, employees, testimonials, careers, and customer inquiries. The platform also features an AI-powered support assistant to help visitors with engineering-related queries and improve client engagement.
+---
 
-🔗 **Live Website:** https://www.elysaconsultants.com/
+## What Was Built
 
-### Highlights
+* Public-facing consultancy website displaying engineering services, project portfolio, team profiles, blog posts, and open roles
+* Protected React admin dashboard with JWT authentication
+* Full CRUD APIs for managing:
+  * Projects and case studies
+  * Blog posts
+  * Engineering services
+  * Team members
+  * Client testimonials
+  * Career listings
+  * Contact form leads and client inquiries
+* Integrated support assistant widget for answering common visitor questions
 
-* Designed and developed a fully responsive engineering consultancy website.
-* Built a secure React-based admin dashboard with authentication.
-* Implemented complete CRUD functionality for:
+---
 
-  * Projects & Portfolio
-  * Blog Posts
-  * Engineering Services
-  * Team Members
-  * Client Reviews & Testimonials
-  * Career Opportunities
-  * Customer Leads & Contact Requests
-* Developed RESTful APIs using Node.js and Express.js.
-* Integrated MongoDB for scalable and efficient data management.
-* Added an AI-powered support assistant for instant customer interaction.
-* Optimized for SEO, performance, and responsive design across all devices.
+## Tech Stack
 
-**Tech Stack:** React.js, Node.js, Express.js, MongoDB, JavaScript, REST APIs, JWT Authentication
-5:["$
+* **Frontend:** React.js, JavaScript
+* **Backend:** Node.js, Express.js, REST APIs, JWT Authentication
+* **Database:** MongoDB

@@ -6,10 +6,12 @@ import { Footer } from "@/components/Footer";
 import { SkillGrid } from "@/components/SkillGrid";
 import { ContactForm } from "@/components/ContactForm";
 import { usePortfolioData } from "@/lib/usePortfolioData";
+import { getProjectHref } from "@/lib/portfolio-data";
 
 export default function HomePage() {
   const data = usePortfolioData();
   const { profile, featured, projects, skills, experience, education } = data;
+  const hasCustomResume = Boolean(profile.resumeUrl && profile.resumeUrl !== "#contact");
 
   return (
     <div className="page-frame">
@@ -27,6 +29,16 @@ export default function HomePage() {
               <a href="#contact" className="btn-2008-secondary">
                 Get in Touch
               </a>
+              {hasCustomResume && (
+                <a
+                  href={profile.resumeUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-2008-secondary"
+                >
+                  View R&eacute;sum&eacute;
+                </a>
+              )}
               {profile.githubUrl && (
                 <a href={profile.githubUrl} target="_blank" rel="noreferrer">
                   github.com/Tanzeelsalfi &raquo;
@@ -42,41 +54,44 @@ export default function HomePage() {
             </div>
 
             <div className="project-list">
-              {featured.map((item) => (
-                <article key={item.slug} className="project-entry">
-                  <Link href={`/projects/${item.slug}`} className="project-thumb">
-                    <img src={item.image} alt={`${item.name} logo`} loading="lazy" />
-                  </Link>
-                  <div className="project-body">
-                    <div className="project-title-row">
-                      <h3>
-                        <Link href={`/projects/${item.slug}`}>{item.name}</Link>
-                      </h3>
-                      <span className="project-kind-tag">
-                        #{item.index} &middot; {item.type}
-                      </span>
-                    </div>
-                    <p className="project-copy">{item.copy}</p>
-                    <div className="tag-row">
-                      {item.stack.map((tech) => (
-                        <span key={tech} className="mono-tag">
-                          {tech}
+              {featured.map((item) => {
+                const detailHref = getProjectHref(item.slug);
+                return (
+                  <article key={item.slug} className="project-entry">
+                    <Link href={detailHref} className="project-thumb">
+                      <img src={item.image} alt={`${item.name} logo`} loading="lazy" />
+                    </Link>
+                    <div className="project-body">
+                      <div className="project-title-row">
+                        <h3>
+                          <Link href={detailHref}>{item.name}</Link>
+                        </h3>
+                        <span className="project-kind-tag">
+                          #{item.index} &middot; {item.type}
                         </span>
-                      ))}
+                      </div>
+                      <p className="project-copy">{item.copy}</p>
+                      <div className="tag-row">
+                        {item.stack.map((tech) => (
+                          <span key={tech} className="mono-tag">
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+                      <div className="project-actions">
+                        <Link href={detailHref} className="btn-2008-secondary">
+                          Read Writeup &raquo;
+                        </Link>
+                        {item.href && (
+                          <a href={item.href} target="_blank" rel="noreferrer">
+                            Live Site &raquo;
+                          </a>
+                        )}
+                      </div>
                     </div>
-                    <div className="project-actions">
-                      <Link href={`/projects/${item.slug}`} className="btn-2008-secondary">
-                        Read Writeup &raquo;
-                      </Link>
-                      {item.href && (
-                        <a href={item.href} target="_blank" rel="noreferrer">
-                          Live Site &raquo;
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                </article>
-              ))}
+                  </article>
+                );
+              })}
             </div>
           </section>
 
@@ -100,13 +115,14 @@ export default function HomePage() {
                 <tbody>
                   {projects.map((proj, idx) => {
                     const rowNum = String(idx + featured.length + 1).padStart(2, "0");
+                    const detailHref = getProjectHref(proj.slug);
                     return (
                       <tr key={proj.slug}>
                         <td>
                           <code>{rowNum}</code>
                         </td>
                         <td>
-                          <Link href={`/projects/${proj.slug}`} className="table-proj-name">
+                          <Link href={detailHref} className="table-proj-name">
                             {proj.name}
                           </Link>
                           <div className="table-proj-summary">{proj.text}</div>
@@ -114,7 +130,7 @@ export default function HomePage() {
                         <td>{proj.kind}</td>
                         <td>{proj.stack}</td>
                         <td className="table-links">
-                          <Link href={`/projects/${proj.slug}`}>Notes &raquo;</Link>
+                          <Link href={detailHref}>Notes &raquo;</Link>
                           {proj.href && (
                             <a href={proj.href} target="_blank" rel="noreferrer">
                               Live &raquo;
@@ -187,11 +203,7 @@ export default function HomePage() {
             <h3 className="sidebox-title">About Me</h3>
             <div className="sidebox-body">
               <div className="sidebar-profile">
-                <img
-                  src={profile.profileImage}
-                  alt={profile.name}
-                  className="sidebar-portrait"
-                />
+                <img src={profile.profileImage} alt={profile.name} className="sidebar-portrait" />
                 <div className="sidebar-profile-meta">
                   <strong>{profile.name}</strong>
                   <span>{profile.role}</span>
@@ -228,6 +240,14 @@ export default function HomePage() {
                 <li>
                   &raquo; <a href={`mailto:${profile.email}`}>{profile.email}</a>
                 </li>
+                {hasCustomResume && (
+                  <li>
+                    &raquo;{" "}
+                    <a href={profile.resumeUrl} target="_blank" rel="noreferrer">
+                      R&eacute;sum&eacute; / CV
+                    </a>
+                  </li>
+                )}
                 <li>
                   &raquo;{" "}
                   <a href="https://leadhometuition.com/" target="_blank" rel="noreferrer">

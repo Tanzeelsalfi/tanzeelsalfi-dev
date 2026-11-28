@@ -398,3 +398,15 @@ export function findProjectBySlug(slug: string) {
   }
   return null;
 }
+
+export const STATIC_PROJECT_SLUGS = new Set<string>([
+  ...initialFeatured.map((p) => p.slug),
+  ...initialArchive.map((p) => p.slug),
+]);
+
+export function getProjectHref(slug: string): string {
+  if (STATIC_PROJECT_SLUGS.has(slug)) {
+    return `/projects/${slug}`;
+  }
+  return `/projects/view?slug=${encodeURIComponent(slug)}`;
+}

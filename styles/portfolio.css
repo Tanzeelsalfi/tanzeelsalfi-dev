@@ -1077,3 +1077,246 @@ a:visited {
     grid-template-columns: 1fr;
   }
 }
+
+/* 2008 Admin Portal */
+.admin-login-wrap {
+  max-width: 420px;
+  margin: 28px auto;
+  background: #f8fafc;
+  border: 1px solid #b9c5d2;
+  border-radius: 3px;
+  padding: 18px;
+}
+
+.admin-login-wrap h1 {
+  margin: 0 0 4px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20px;
+  color: #192430;
+}
+
+.admin-login-subtitle {
+  margin: 0 0 14px;
+  font-size: 12px;
+  color: #566370;
+}
+
+.admin-main {
+  padding: 20px 22px 26px;
+}
+
+.admin-toast {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 60;
+  background: #eef8ec;
+  border: 1px solid #75ad6c;
+  color: #1f4b19;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: bold;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  border-radius: 3px;
+}
+
+.admin-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.admin-stat-box {
+  background: #f6f8fb;
+  border: 1px solid #c5cfd9;
+  border-radius: 3px;
+  padding: 10px 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-stat-box:hover {
+  border-color: #6b93bc;
+  background: #eff5fc;
+}
+
+.admin-stat-label {
+  display: block;
+  font-size: 10.5px;
+  font-weight: bold;
+  text-transform: uppercase;
+  color: #5b6876;
+  margin-bottom: 3px;
+}
+
+.admin-stat-value {
+  display: block;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 22px;
+  font-weight: bold;
+  color: #182532;
+}
+
+.admin-stat-note {
+  display: block;
+  font-size: 11px;
+  color: #616e7c;
+  margin-top: 2px;
+}
+
+.admin-panel {
+  background: #f8fafc;
+  border: 1px solid #c5cfd9;
+  border-radius: 3px;
+  padding: 14px;
+  margin-bottom: 16px;
+}
+
+.admin-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #d5dee7;
+}
+
+.admin-panel-head h2,
+.admin-panel-head h3 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  color: #1a2735;
+}
+
+.admin-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.admin-skills-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.admin-skill-card {
+  background: #ffffff;
+  border: 1px solid #c9d3dd;
+  border-radius: 3px;
+  padding: 9px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.admin-skill-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-skill-top img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.admin-btn-danger {
+  display: inline-block;
+  font-family: "Lucida Grande", Verdana, Tahoma, Arial, sans-serif;
+  font-size: 11.5px;
+  font-weight: bold;
+  padding: 4px 10px;
+  border-radius: 3px;
+  color: #841b1b;
+  background: linear-gradient(to bottom, #fff5f5, #f6dede);
+  border: 1px solid #cf9494;
+  cursor: pointer;
+}
+
+.admin-btn-danger:hover {
+  background: linear-gradient(to bottom, #fde9e9, #f1cccc);
+}
+
+.admin-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(18, 25, 34, 0.68);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.admin-modal {
+  width: 100%;
+  max-width: 680px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid #758596;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.32);
+  border-radius: 3px;
+}
+
+.admin-modal-bar {
+  background: linear-gradient(to bottom, #45515e, #283039);
+  color: #ffffff;
+  padding: 9px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: bold;
+  font-size: 13px;
+}
+
+.admin-modal-close {
+  background: #222931;
+  color: #ffffff;
+  border: 1px solid #5a6877;
+  border-radius: 2px;
+  padding: 2px 7px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.admin-modal-body {
+  padding: 14px;
+}
+
+.admin-badge-count {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 0 5px;
+  font-size: 10px;
+  line-height: 15px;
+  border-radius: 8px;
+  background: #c9581a;
+  color: #ffffff;
+}
+
+.admin-notice {
+  background: #ffffe3;
+  border: 1px solid #dcd5a5;
+  padding: 10px 12px;
+  font-size: 12px;
+  color: #3a3722;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 780px) {
+  .admin-stats-grid,
+  .admin-form-grid,
+  .admin-skills-grid {
+    grid-template-columns: 1fr;
+  }
+}

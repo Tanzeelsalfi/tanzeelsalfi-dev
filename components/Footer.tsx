@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePortfolioData } from "@/lib/usePortfolioData";
 
 export function Footer() {
@@ -12,7 +13,7 @@ export function Footer() {
       </p>
       <p>
         <a href={`mailto:${data.profile.email}`}>{data.profile.email}</a> &middot;{" "}
-        <a href="#top">Back to top &uarr;</a>
+        <Link href="/admin">Admin</Link> &middot; <a href="#top">Back to top &uarr;</a>
       </p>
     </footer>
   );

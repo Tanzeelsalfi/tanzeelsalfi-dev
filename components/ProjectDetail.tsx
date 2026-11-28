@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { findProjectBySlug } from "@/lib/portfolio-data";
@@ -107,7 +108,13 @@ interface ProjectDetailProps {
 }
 
 export function ProjectDetail({ slug, initialMarkdown }: ProjectDetailProps) {
+  const [hydrated, setHydrated] = useState(false);
   const portfolio = usePortfolioData();
+
+  useEffect(() => {
+    setHydrated(true);
+  }, []);
+
   const feat = portfolio.featured.find((p) => p.slug === slug);
   const arch = portfolio.projects.find((p) => p.slug === slug);
 
@@ -134,6 +141,17 @@ export function ProjectDetail({ slug, initialMarkdown }: ProjectDetailProps) {
     : findProjectBySlug(slug);
 
   if (!project) {
+    if (!hydrated) {
+      return (
+        <div className="page-frame">
+          <Header activeTab="projects" />
+          <main className="case-content">
+            <p>Loading project...</p>
+          </main>
+          <Footer />
+        </div>
+      );
+    }
     notFound();
   }
 

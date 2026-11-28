@@ -21,57 +21,48 @@ export function Header({ activeTab = "home" }: HeaderProps) {
         </div>
       )}
 
-      <header className="site-banner" id="top">
-        <div className="banner-inner">
-          <div className="banner-top">
-            <div className="brand-block">
-              <Link className="brand-title" href="/#top">
-                <span className="brand-prompt">~/tanzeel</span>
-                <span>{profile.name}</span>
-              </Link>
-              <p className="brand-subtitle">
-                {profile.role} &mdash; {profile.location}
-              </p>
-            </div>
+      <header className="topbar-2010" id="top">
+        <div className="topbar-inner">
+          <div className="topbar-left">
+            <Link className="brand-2010" href="/#top">
+              <span className="brand-mark-2010">~/ts</span>
+              <span>{profile.name}</span>
+            </Link>
 
-            <div className="status-pill" title="Current availability">
-              <span className="status-led" aria-hidden="true" />
-              <span>{profile.availabilityStatus}</span>
-            </div>
-          </div>
-
-          <div className="tab-bar">
-            <nav className="tab-nav" aria-label="Primary navigation">
-              <Link href="/#top" className={`tab-link ${activeTab === "home" ? "tab-active" : ""}`}>
+            <nav className="nav-pills-2010" aria-label="Primary navigation">
+              <Link href="/#top" className={`nav-pill-2010 ${activeTab === "home" ? "active" : ""}`}>
                 Overview
               </Link>
-              <Link href="/#work" className={`tab-link ${activeTab === "projects" ? "tab-active" : ""}`}>
+              <Link href="/#work" className={`nav-pill-2010 ${activeTab === "projects" ? "active" : ""}`}>
                 Projects
               </Link>
-              <Link href="/#stack" className={`tab-link ${activeTab === "stack" ? "tab-active" : ""}`}>
+              <Link href="/#stack" className={`nav-pill-2010 ${activeTab === "stack" ? "active" : ""}`}>
                 Stack
               </Link>
-              <Link href="/#experience" className={`tab-link ${activeTab === "experience" ? "tab-active" : ""}`}>
+              <Link href="/#experience" className={`nav-pill-2010 ${activeTab === "experience" ? "active" : ""}`}>
                 Experience
               </Link>
-              <Link href="/#contact" className={`tab-link ${activeTab === "contact" ? "tab-active" : ""}`}>
+              <Link href="/#contact" className={`nav-pill-2010 ${activeTab === "contact" ? "active" : ""}`}>
                 Contact
               </Link>
             </nav>
+          </div>
 
-            <div className="tab-meta-links">
-              {profile.githubUrl && (
-                <a href={profile.githubUrl} target="_blank" rel="noreferrer">
-                  GitHub
-                </a>
-              )}
-              {profile.linkedinUrl && (
-                <a href={profile.linkedinUrl} target="_blank" rel="noreferrer">
-                  LinkedIn
-                </a>
-              )}
-              {profile.email && <a href={`mailto:${profile.email}`}>Email</a>}
-            </div>
+          <div className="topbar-right">
+            <span className="status-badge-2010">
+              <span className="status-led" aria-hidden="true" />
+              <span>{profile.availabilityStatus}</span>
+            </span>
+            {profile.githubUrl && (
+              <a href={profile.githubUrl} target="_blank" rel="noreferrer" className="topbar-ext-link">
+                GitHub
+              </a>
+            )}
+            {profile.linkedinUrl && (
+              <a href={profile.linkedinUrl} target="_blank" rel="noreferrer" className="topbar-ext-link">
+                LinkedIn
+              </a>
+            )}
           </div>
         </div>
       </header>

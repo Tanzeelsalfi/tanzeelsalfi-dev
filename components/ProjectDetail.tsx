@@ -145,7 +145,7 @@ export function ProjectDetail({ slug, initialMarkdown }: ProjectDetailProps) {
       return (
         <div className="page-frame">
           <Header activeTab="projects" />
-          <main className="case-content">
+          <main className="main-workspace">
             <p>Loading project...</p>
           </main>
           <Footer />
@@ -163,59 +163,77 @@ export function ProjectDetail({ slug, initialMarkdown }: ProjectDetailProps) {
     <div className="page-frame">
       <Header activeTab="projects" />
 
-      <main className="case-content">
-        <div className="breadcrumbs-2008">
-          <div>
-            <Link href="/">Home</Link> &raquo; <Link href="/#work">Projects</Link> &raquo;{" "}
-            <strong>{project.name}</strong>
-          </div>
-          <Link href="/#work">&larr; Back to project list</Link>
-        </div>
-
-        <section className="case-header-box">
-          <div className="case-header-thumb">
-            <img src={project.image} alt={`${project.name} icon`} />
-          </div>
-          <div className="case-header-info">
-            <h1>{project.name}</h1>
-            <p className="case-header-meta">{project.type}</p>
-            <p style={{ margin: "0 0 8px" }}>{project.copy}</p>
-            <div className="tag-row">
-              {stackItems.map((tech) => (
-                <span key={tech} className="mono-tag">
-                  {tech}
-                </span>
-              ))}
+      <section className="hero-2010">
+        <div className="inner-container">
+          <div className="breadcrumbs-2010">
+            <div>
+              <Link href="/">Home</Link> &raquo; <Link href="/#work">Projects</Link> &raquo;{" "}
+              <strong>{project.name}</strong>
             </div>
-            {project.href && (
-              <a href={project.href} target="_blank" rel="noreferrer" className="btn-2008">
-                Visit Live Application &raquo;
-              </a>
-            )}
+            <Link href="/#work">&larr; All Projects</Link>
           </div>
-        </section>
 
+          <div className="hero-2010-grid hero-case-grid">
+            <div>
+              <span className="hero-kicker-2010">{project.type}</span>
+              <h1>{project.name}</h1>
+              <p className="hero-bio-2010" style={{ marginBottom: "14px" }}>
+                {project.copy}
+              </p>
+              <div className="hero-actions-2010">
+                {project.href && (
+                  <a href={project.href} target="_blank" rel="noreferrer" className="btn-2010-primary">
+                    Visit Live Application &raquo;
+                  </a>
+                )}
+                <Link href="/#work" className="btn-2010-dark">
+                  Back to Projects
+                </Link>
+              </div>
+            </div>
+
+            <div className="hero-portrait-card" style={{ padding: "10px" }}>
+              <img
+                src={project.image}
+                alt={`${project.name} icon`}
+                style={{ objectFit: "contain", background: "#f7f9fc", padding: "6px" }}
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <main className="main-workspace">
         <div className="case-grid-2col">
           <article className="case-markdown" dangerouslySetInnerHTML={{ __html: renderedContent }} />
 
-          <aside>
-            <section className="sidebox">
-              <h3 className="sidebox-title">Project Details</h3>
-              <div className="sidebox-body">
+          <aside style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+            <section className="card-2010">
+              <div className="card-2010-header">
+                <h3>Project Details</h3>
+              </div>
+              <div style={{ padding: "14px 16px" }}>
                 <ul className="sidebar-list">
                   <li>
                     <strong>Name:</strong> {project.name}
                   </li>
                   <li>
-                    <strong>Type:</strong> {project.type}
+                    <strong>Category:</strong> {project.type}
                   </li>
                   <li>
-                    <strong>Stack:</strong> {project.stack}
+                    <strong>Stack:</strong>
+                    <div className="tag-row" style={{ marginTop: "7px", marginBottom: 0 }}>
+                      {stackItems.map((tech) => (
+                        <span key={tech} className="pill-tag-2010">
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
                   </li>
                   {project.href && (
                     <li>
-                      <a href={project.href} target="_blank" rel="noreferrer">
-                        Open Live Site &raquo;
+                      <a href={project.href} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>
+                        Open Live Application &raquo;
                       </a>
                     </li>
                   )}
@@ -223,15 +241,15 @@ export function ProjectDetail({ slug, initialMarkdown }: ProjectDetailProps) {
               </div>
             </section>
 
-            <section className="sidebox">
-              <h3 className="sidebox-title">Questions or Feedback?</h3>
-              <div className="sidebox-body" style={{ padding: 0 }}>
-                <ContactForm
-                  recipientEmail={portfolio.profile.email || "tabish.bsr999@gmail.com"}
-                  className="contact-box-flat"
-                  buttonText="Send Message"
-                />
+            <section className="card-2010">
+              <div className="card-2010-header">
+                <h3>Questions or Feedback?</h3>
               </div>
+              <ContactForm
+                recipientEmail={portfolio.profile.email || "tabish.bsr999@gmail.com"}
+                className="contact-box-flat"
+                buttonText="Send Message"
+              />
             </section>
           </aside>
         </div>

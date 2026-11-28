@@ -257,16 +257,13 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
   if (authLoading) {
     return (
       <div className="page-frame">
-        <header className="site-banner">
-          <div className="banner-inner">
-            <div className="banner-top">
-              <div className="brand-block">
-                <Link className="brand-title" href="/">
-                  <span className="brand-prompt">~/admin</span>
-                  <span>{portfolio.profile.name}</span>
-                </Link>
-                <p className="brand-subtitle">Control Panel</p>
-              </div>
+        <header className="topbar-2010">
+          <div className="topbar-inner">
+            <div className="topbar-left">
+              <Link className="brand-2010" href="/">
+                <span className="brand-mark-2010">~/admin</span>
+                <span>{portfolio.profile.name}</span>
+              </Link>
             </div>
           </div>
         </header>
@@ -280,17 +277,16 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
   if (!authUser) {
     return (
       <div className="page-frame">
-        <header className="site-banner">
-          <div className="banner-inner">
-            <div className="banner-top">
-              <div className="brand-block">
-                <Link className="brand-title" href="/">
-                  <span className="brand-prompt">~/admin</span>
-                  <span>{portfolio.profile.name}</span>
-                </Link>
-                <p className="brand-subtitle">Control Panel &mdash; Firebase Authentication</p>
-              </div>
-              <Link href="/" className="btn-2008-secondary">
+        <header className="topbar-2010">
+          <div className="topbar-inner">
+            <div className="topbar-left">
+              <Link className="brand-2010" href="/">
+                <span className="brand-mark-2010">~/admin</span>
+                <span>{portfolio.profile.name} &mdash; Admin</span>
+              </Link>
+            </div>
+            <div className="topbar-right" style={{ display: "flex" }}>
+              <Link href="/" className="btn-2010-dark btn-sm">
                 &laquo; Back to Site
               </Link>
             </div>
@@ -299,63 +295,67 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
 
         <main className="admin-main">
           <div className="admin-login-wrap">
-            <h1>Admin Login</h1>
-            <p className="admin-login-subtitle">
-              Sign in with <code>{ADMIN_EMAIL}</code> (or type <code>admin</code>) to edit the live site directly in
-              Cloud Firestore.
-            </p>
+            <div className="admin-login-head">
+              <h1>Admin Login</h1>
+            </div>
+            <div className="admin-login-body">
+              <p className="admin-login-subtitle">
+                Sign in with <code>{ADMIN_EMAIL}</code> (or type <code>admin</code>) to edit the live site directly in
+                Cloud Firestore.
+              </p>
 
-            {authError && (
-              <div className="contact-form-error" style={{ marginBottom: "10px" }}>
-                {authError}{" "}
-                <a
-                  href="https://console.firebase.google.com/project/tanzeelsalfi-dev/authentication/users"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Open Firebase Auth Console &raquo;
-                </a>
-              </div>
-            )}
+              {authError && (
+                <div className="contact-form-error" style={{ marginBottom: "12px" }}>
+                  {authError}{" "}
+                  <a
+                    href="https://console.firebase.google.com/project/tanzeelsalfi-dev/authentication/users"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Open Firebase Auth Console &raquo;
+                  </a>
+                </div>
+              )}
 
-            {authInfo && (
-              <div className="contact-form-success" style={{ marginBottom: "10px" }}>
-                {authInfo}
-              </div>
-            )}
+              {authInfo && (
+                <div className="contact-form-success" style={{ marginBottom: "12px" }}>
+                  {authInfo}
+                </div>
+              )}
 
-            <form onSubmit={handleLogin} className="contact-form">
-              <div className="form-group">
-                <label htmlFor="admin-user">Admin Email or Username:</label>
-                <input
-                  id="admin-user"
-                  type="text"
-                  required
-                  value={loginInput}
-                  onChange={(e) => setLoginInput(e.target.value)}
-                  placeholder={ADMIN_EMAIL}
-                />
-              </div>
-              <div className="form-group">
-                <label htmlFor="admin-pass">Password:</label>
-                <input
-                  id="admin-pass"
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your Firebase Auth password"
-                />
-              </div>
-              <div className="contact-form-footer">
-                <button type="submit" className="btn-2008" disabled={isVerifying}>
-                  {isVerifying ? "Signing in..." : "Sign In"}
-                </button>
-                <button type="button" className="btn-2008-secondary" onClick={handlePasswordReset}>
-                  Reset Password
-                </button>
-              </div>
-            </form>
+              <form onSubmit={handleLogin} className="contact-form">
+                <div className="form-group">
+                  <label htmlFor="admin-user">Admin Email or Username:</label>
+                  <input
+                    id="admin-user"
+                    type="text"
+                    required
+                    value={loginInput}
+                    onChange={(e) => setLoginInput(e.target.value)}
+                    placeholder={ADMIN_EMAIL}
+                  />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="admin-pass">Password:</label>
+                  <input
+                    id="admin-pass"
+                    type="password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter your Firebase Auth password"
+                  />
+                </div>
+                <div className="contact-form-footer">
+                  <button type="submit" className="btn-2010-primary" disabled={isVerifying}>
+                    {isVerifying ? "Signing in..." : "Sign In"}
+                  </button>
+                  <button type="button" className="btn-2010-secondary btn-sm" onClick={handlePasswordReset}>
+                    Reset Password
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
         </main>
 
@@ -475,37 +475,15 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
 
       {toastMessage && <div className="admin-toast">{toastMessage}</div>}
 
-      <header className="site-banner">
-        <div className="banner-inner">
-          <div className="banner-top">
-            <div className="brand-block">
-              <Link className="brand-title" href="/admin">
-                <span className="brand-prompt">~/admin</span>
-                <span>{portfolio.profile.name} &mdash; Control Panel</span>
-              </Link>
-              <p className="brand-subtitle">
-                Signed in as {authUser.email} &middot;{" "}
-                {isSaving
-                  ? "Saving to Firestore..."
-                  : syncStatus === "synced"
-                  ? "Live Firestore sync active"
-                  : syncStatus === "error"
-                  ? "Firestore sync error"
-                  : "Connecting..."}
-              </p>
-            </div>
-            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-              <Link href="/" target="_blank" className="btn-2008-secondary">
-                View Public Site &raquo;
-              </Link>
-              <button type="button" onClick={handleLogout} className="admin-btn-danger">
-                Log Out
-              </button>
-            </div>
-          </div>
+      <header className="topbar-2010">
+        <div className="topbar-inner">
+          <div className="topbar-left">
+            <Link className="brand-2010" href="/admin">
+              <span className="brand-mark-2010">~/admin</span>
+              <span>Control Panel</span>
+            </Link>
 
-          <div className="tab-bar">
-            <nav className="tab-nav" aria-label="Admin sections">
+            <nav className="nav-pills-2010" aria-label="Admin sections">
               {(
                 [
                   { id: "overview", label: "Overview" },
@@ -526,8 +504,7 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`tab-link ${activeTab === tab.id ? "tab-active" : ""}`}
-                  style={{ cursor: "pointer" }}
+                  className={`nav-pill-2010 ${activeTab === tab.id ? "active" : ""}`}
                 >
                   {tab.label}
                   {tab.badge && tab.badge > 0 ? <span className="admin-badge-count">{tab.badge}</span> : null}
@@ -535,8 +512,37 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
               ))}
             </nav>
           </div>
+
+          <div className="topbar-right" style={{ display: "flex" }}>
+            <Link href="/" target="_blank" className="btn-2010-dark btn-sm">
+              Public Site &raquo;
+            </Link>
+            <button type="button" onClick={handleLogout} className="admin-btn-danger">
+              Log Out
+            </button>
+          </div>
         </div>
       </header>
+
+      <div className="ribbon-2010">
+        <div className="ribbon-inner">
+          <div className="ribbon-facts">
+            <span>
+              <strong>Signed in:</strong> {authUser.email}
+            </span>
+            <span>
+              <strong>Sync:</strong>{" "}
+              {isSaving
+                ? "Saving to Firestore..."
+                : syncStatus === "synced"
+                ? "Live Firestore sync active"
+                : syncStatus === "error"
+                ? "Firestore sync error"
+                : "Connecting..."}
+            </span>
+          </div>
+        </div>
+      </div>
 
       <main className="admin-main">
         {syncStatus === "error" && (
@@ -586,7 +592,7 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
               <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
                 <button
                   type="button"
-                  className="btn-2008"
+                  className="btn-2010-primary"
                   onClick={() => {
                     setActiveTab("projects");
                     setEditingProject({
@@ -607,10 +613,10 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                 >
                   + Add New Project
                 </button>
-                <button type="button" className="btn-2008-secondary" onClick={() => setActiveTab("profile")}>
+                <button type="button" className="btn-2010-secondary btn-sm" onClick={() => setActiveTab("profile")}>
                   Edit Profile &amp; Bio
                 </button>
-                <button type="button" className="btn-2008-secondary" onClick={() => setActiveTab("settings")}>
+                <button type="button" className="btn-2010-secondary btn-sm" onClick={() => setActiveTab("settings")}>
                   Backup &amp; Firestore Sync
                 </button>
               </div>
@@ -619,14 +625,14 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
             <div className="admin-panel">
               <div className="admin-panel-head">
                 <h3>Recent Contact Form Submissions</h3>
-                <button type="button" className="btn-2008-secondary" onClick={() => setActiveTab("inbox")}>
+                <button type="button" className="btn-2010-secondary btn-sm" onClick={() => setActiveTab("inbox")}>
                   Open Inbox &raquo;
                 </button>
               </div>
               {leads.length === 0 ? (
                 <p style={{ margin: 0, color: "#5b6774" }}>No contact submissions yet.</p>
               ) : (
-                <div className="table-wrap">
+                <div className="table-card-2010">
                   <table className="archive-table">
                     <thead>
                       <tr>
@@ -664,7 +670,7 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                 <h2>Featured Projects ({portfolio.featured.length})</h2>
                 <button
                   type="button"
-                  className="btn-2008"
+                  className="btn-2010-primary"
                   onClick={() =>
                     setEditingProject({
                       isNew: true,
@@ -687,27 +693,31 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                 </button>
               </div>
 
-              <div className="project-list">
+              <div className="cards-2col-grid">
                 {portfolio.featured.map((p) => (
-                  <div key={p.slug} className="project-entry">
-                    <div className="project-thumb">
-                      <img src={p.image} alt={p.name} />
+                  <div key={p.slug} className="card-2010">
+                    <div className="card-2010-header">
+                      <h3>{p.name}</h3>
+                      <span className="card-2010-kicker">
+                        #{p.index} &middot; <code>{p.slug}</code>
+                      </span>
                     </div>
-                    <div className="project-body">
-                      <div className="project-title-row">
-                        <h3>{p.name}</h3>
-                        <span className="project-kind-tag">
-                          #{p.index} &middot; {p.type} &middot; <code>{p.slug}</code>
-                        </span>
+                    <div className="card-2010-body">
+                      <div className="project-thumb-2010">
+                        <img src={p.image} alt={p.name} />
                       </div>
-                      <p className="project-copy">{p.copy}</p>
-                      <div className="project-actions">
-                        <Link href={getProjectHref(p.slug)} target="_blank">
-                          Open Writeup &raquo;
-                        </Link>
+                      <div className="project-content-2010">
+                        <p className="project-copy">{p.copy}</p>
+                      </div>
+                    </div>
+                    <div className="card-2010-footer">
+                      <Link href={getProjectHref(p.slug)} target="_blank">
+                        Open Writeup &raquo;
+                      </Link>
+                      <div style={{ display: "flex", gap: "8px" }}>
                         <button
                           type="button"
-                          className="btn-2008-secondary"
+                          className="btn-2010-secondary btn-sm"
                           onClick={() =>
                             setEditingProject({
                               isNew: false,
@@ -747,7 +757,7 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                 <h2>Archive Table Projects ({portfolio.projects.length})</h2>
                 <button
                   type="button"
-                  className="btn-2008-secondary"
+                  className="btn-2010-secondary btn-sm"
                   onClick={() =>
                     setEditingProject({
                       isNew: true,
@@ -769,7 +779,7 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                 </button>
               </div>
 
-              <div className="table-wrap">
+              <div className="table-card-2010">
                 <table className="archive-table">
                   <thead>
                     <tr>
@@ -794,7 +804,7 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                           </Link>
                           <button
                             type="button"
-                            className="btn-2008-secondary"
+                            className="btn-2010-secondary btn-sm"
                             style={{ marginRight: "6px", padding: "2px 8px" }}
                             onClick={() =>
                               setEditingProject({
@@ -839,7 +849,7 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
               <h2>Tools &amp; Stack ({portfolio.skills.length})</h2>
               <button
                 type="button"
-                className="btn-2008"
+                className="btn-2010-primary"
                 onClick={() =>
                   setEditingSkill({
                     id: `skill-${Date.now()}`,
@@ -871,7 +881,7 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                     <div style={{ display: "flex", gap: "6px" }}>
                       <button
                         type="button"
-                        className="btn-2008-secondary"
+                        className="btn-2010-secondary btn-sm"
                         style={{ padding: "2px 8px", fontSize: "11px" }}
                         onClick={() => setEditingSkill(skill)}
                       >
@@ -907,7 +917,7 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                 <h2>Work Experience ({portfolio.experience.length})</h2>
                 <button
                   type="button"
-                  className="btn-2008"
+                  className="btn-2010-primary"
                   onClick={() =>
                     setEditingExp({
                       id: `exp-${Date.now()}`,
@@ -922,46 +932,50 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                 </button>
               </div>
 
-              {portfolio.experience.map((exp) => (
-                <div key={exp.id} className="exp-entry" style={{ marginBottom: "10px" }}>
-                  <div className="exp-top">
-                    <h3>
-                      {exp.role} &mdash; {exp.company}
-                    </h3>
-                    <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
+              <div className="cards-2col-grid">
+                {portfolio.experience.map((exp) => (
+                  <div key={exp.id} className="card-2010">
+                    <div className="card-2010-header">
+                      <h3>{exp.role}</h3>
                       <span className="exp-period">{exp.period}</span>
-                      <button
-                        type="button"
-                        className="btn-2008-secondary"
-                        style={{ padding: "2px 8px", fontSize: "11px" }}
-                        onClick={() => setEditingExp(exp)}
-                      >
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        className="admin-btn-danger"
-                        style={{ padding: "2px 8px", fontSize: "11px" }}
-                        onClick={async () => {
-                          if (!confirm("Delete this work experience entry?")) return;
-                          const updated = {
-                            ...portfolio,
-                            experience: portfolio.experience.filter((item) => item.id !== exp.id),
-                          };
-                          await persistUpdate(updated, "Experience entry deleted.");
-                        }}
-                      >
-                        Delete
-                      </button>
+                    </div>
+                    <div className="exp-card-body">
+                      <div className="exp-company">{exp.company}</div>
+                      <ul className="exp-bullets">
+                        {exp.highlights.map((hl, idx) => (
+                          <li key={idx}>{hl}</li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div className="card-2010-footer">
+                      <span style={{ fontSize: "11.5px", color: "#607080" }}>{exp.company}</span>
+                      <div style={{ display: "flex", gap: "8px" }}>
+                        <button
+                          type="button"
+                          className="btn-2010-secondary btn-sm"
+                          onClick={() => setEditingExp(exp)}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          className="admin-btn-danger"
+                          onClick={async () => {
+                            if (!confirm("Delete this work experience entry?")) return;
+                            const updated = {
+                              ...portfolio,
+                              experience: portfolio.experience.filter((item) => item.id !== exp.id),
+                            };
+                            await persistUpdate(updated, "Experience entry deleted.");
+                          }}
+                        >
+                          Delete
+                        </button>
+                      </div>
                     </div>
                   </div>
-                  <ul className="exp-bullets">
-                    {exp.highlights.map((hl, idx) => (
-                      <li key={idx}>{hl}</li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
 
             <form
@@ -1021,7 +1035,7 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                 </div>
               </div>
               <div style={{ marginTop: "12px" }}>
-                <button type="submit" className="btn-2008" disabled={isSaving}>
+                <button type="submit" className="btn-2010-primary" disabled={isSaving}>
                   {isSaving ? "Saving..." : "Save Education"}
                 </button>
               </div>
@@ -1064,7 +1078,7 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                       <div style={{ display: "flex", gap: "6px" }}>
                         <button
                           type="button"
-                          className="btn-2008-secondary"
+                          className="btn-2010-secondary btn-sm"
                           style={{ padding: "2px 8px", fontSize: "11px" }}
                           onClick={async () => {
                             await toggleContactLeadReadInFirestore(lead.id, !lead.read);
@@ -1111,14 +1125,14 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                 <div style={{ display: "flex", gap: "8px", alignItems: "center", marginBottom: "6px" }}>
                   <button
                     type="button"
-                    className="btn-2008-secondary"
+                    className="btn-2010-secondary btn-sm"
                     onClick={() => fileInputProfileRef.current?.click()}
                   >
                     Upload Portrait...
                   </button>
                   <button
                     type="button"
-                    className="btn-2008-secondary"
+                    className="btn-2010-secondary btn-sm"
                     onClick={() => fileInputResumeRef.current?.click()}
                   >
                     Upload R&eacute;sum&eacute; PDF...
@@ -1257,7 +1271,7 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
             </div>
 
             <div style={{ marginTop: "12px" }}>
-              <button type="submit" className="btn-2008" disabled={isSaving}>
+              <button type="submit" className="btn-2010-primary" disabled={isSaving}>
                 {isSaving ? "Saving..." : "Save Profile"}
               </button>
             </div>
@@ -1334,7 +1348,7 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
             </div>
 
             <div style={{ marginTop: "12px" }}>
-              <button type="submit" className="btn-2008" disabled={isSaving}>
+              <button type="submit" className="btn-2010-primary" disabled={isSaving}>
                 {isSaving ? "Saving..." : "Save Banner"}
               </button>
             </div>
@@ -1354,7 +1368,7 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
               <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
                 <button
                   type="button"
-                  className="btn-2008"
+                  className="btn-2010-primary"
                   onClick={async () => {
                     await seedPortfolioToFirestore(portfolio, defaultMarkdownBySlug);
                     setSyncStatus("synced");
@@ -1365,7 +1379,7 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                 </button>
                 <button
                   type="button"
-                  className="btn-2008-secondary"
+                  className="btn-2010-secondary btn-sm"
                   onClick={() => {
                     const blob = new Blob([JSON.stringify({ ...portfolio, contactLeads: leads }, null, 2)], {
                       type: "application/json",
@@ -1383,7 +1397,7 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                 </button>
                 <button
                   type="button"
-                  className="btn-2008-secondary"
+                  className="btn-2010-secondary btn-sm"
                   onClick={() => fileInputImportJsonRef.current?.click()}
                 >
                   Import JSON Backup...
@@ -1414,7 +1428,7 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
               </p>
               <button
                 type="button"
-                className="btn-2008-secondary"
+                className="btn-2010-secondary btn-sm"
                 onClick={async () => {
                   const auth = getFirebaseAuth();
                   if (!auth || !authUser.email) return;
@@ -1622,7 +1636,7 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                       />
                       <button
                         type="button"
-                        className="btn-2008-secondary"
+                        className="btn-2010-secondary btn-sm"
                         onClick={() => fileInputProjectRef.current?.click()}
                       >
                         Upload...
@@ -1651,10 +1665,10 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                   </div>
 
                   <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px" }}>
-                    <button type="button" className="btn-2008-secondary" onClick={() => setEditingProject(null)}>
+                    <button type="button" className="btn-2010-secondary btn-sm" onClick={() => setEditingProject(null)}>
                       Cancel
                     </button>
-                    <button type="submit" className="btn-2008" disabled={isSaving}>
+                    <button type="submit" className="btn-2010-primary" disabled={isSaving}>
                       {isSaving ? "Saving..." : "Save Project"}
                     </button>
                   </div>
@@ -1716,7 +1730,7 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                       />
                       <button
                         type="button"
-                        className="btn-2008-secondary"
+                        className="btn-2010-secondary btn-sm"
                         onClick={() => fileInputSkillRef.current?.click()}
                       >
                         Upload...
@@ -1724,10 +1738,10 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                     </div>
                   </div>
                   <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px" }}>
-                    <button type="button" className="btn-2008-secondary" onClick={() => setEditingSkill(null)}>
+                    <button type="button" className="btn-2010-secondary btn-sm" onClick={() => setEditingSkill(null)}>
                       Cancel
                     </button>
-                    <button type="submit" className="btn-2008" disabled={isSaving}>
+                    <button type="submit" className="btn-2010-primary" disabled={isSaving}>
                       {isSaving ? "Saving..." : "Save Skill"}
                     </button>
                   </div>
@@ -1804,10 +1818,10 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                     />
                   </div>
                   <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px" }}>
-                    <button type="button" className="btn-2008-secondary" onClick={() => setEditingExp(null)}>
+                    <button type="button" className="btn-2010-secondary btn-sm" onClick={() => setEditingExp(null)}>
                       Cancel
                     </button>
-                    <button type="submit" className="btn-2008" disabled={isSaving}>
+                    <button type="submit" className="btn-2010-primary" disabled={isSaving}>
                       {isSaving ? "Saving..." : "Save Role"}
                     </button>
                   </div>

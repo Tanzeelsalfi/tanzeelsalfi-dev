@@ -15,15 +15,17 @@ function DynamicProjectViewer() {
     return (
       <div className="page-frame">
         <Header activeTab="projects" />
-        <main className="case-content">
-          <div className="intro-note" style={{ marginBottom: 0 }}>
-            <h1>Project Not Specified</h1>
-            <p>Select a project from the homepage index to view its writeup.</p>
-            <p>
-              <Link href="/#work" className="btn-2008">
+        <main className="main-workspace">
+          <div className="card-2010" style={{ maxWidth: "560px", margin: "24px auto" }}>
+            <div className="card-2010-header">
+              <h3>Project Not Specified</h3>
+            </div>
+            <div style={{ padding: "18px" }}>
+              <p style={{ margin: "0 0 14px" }}>Select a project from the homepage index to view its writeup.</p>
+              <Link href="/#work" className="btn-2010-primary">
                 &laquo; Back to Projects
               </Link>
-            </p>
+            </div>
           </div>
         </main>
         <Footer />
@@ -40,7 +42,7 @@ export default function DynamicProjectPage() {
       fallback={
         <div className="page-frame">
           <Header activeTab="projects" />
-          <main className="case-content">
+          <main className="main-workspace">
             <p>Loading project...</p>
           </main>
           <Footer />

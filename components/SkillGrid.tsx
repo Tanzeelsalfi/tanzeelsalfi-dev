@@ -17,7 +17,7 @@ export function SkillGrid({ skills, tools }: SkillGridProps) {
     }));
 
   return (
-    <div className="skills-grid-2008">
+    <div className="skills-grid-2010">
       {list.map((item) => {
         const name = item.name;
         const category = item.category;
@@ -27,7 +27,7 @@ export function SkillGrid({ skills, tools }: SkillGridProps) {
             : `/skills/${item.icon}`;
 
         return (
-          <div key={(item as SkillItem).id || name} className="skill-badge-2008">
+          <div key={(item as SkillItem).id || name} className="skill-tile-2010">
             <img
               src={iconSrc}
               alt={name}
@@ -36,7 +36,7 @@ export function SkillGrid({ skills, tools }: SkillGridProps) {
                 e.currentTarget.setAttribute("src", "/skills/fastapi.svg");
               }}
             />
-            <div className="skill-badge-text">
+            <div className="skill-tile-text">
               <strong>{name}</strong>
               <span>{category}</span>
             </div>

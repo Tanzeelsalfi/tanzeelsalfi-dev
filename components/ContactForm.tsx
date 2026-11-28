@@ -90,7 +90,7 @@ export function ContactForm({
           <p>
             Thanks for writing. Your message was saved and sent to <strong>{recipientEmail}</strong>.
           </p>
-          <button type="button" className="btn-2008-secondary" onClick={() => setStatus("idle")}>
+          <button type="button" className="btn-2010-secondary btn-sm" onClick={() => setStatus("idle")}>
             Send another message
           </button>
         </div>
@@ -102,10 +102,10 @@ export function ContactForm({
             <strong>{recipientEmail}</strong>, or you can send via your email client:
           </p>
           <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginTop: "8px" }}>
-            <a href={mailtoUrl} className="btn-2008">
+            <a href={mailtoUrl} className="btn-2010-primary btn-sm">
               Open Email Client
             </a>
-            <button type="button" className="btn-2008-secondary" onClick={() => setStatus("idle")}>
+            <button type="button" className="btn-2010-secondary btn-sm" onClick={() => setStatus("idle")}>
               Back to Form
             </button>
           </div>
@@ -150,7 +150,7 @@ export function ContactForm({
           </div>
           {status === "error" && <div className="contact-form-error">{errorMessage}</div>}
           <div className="contact-form-footer">
-            <button type="submit" className="btn-2008" disabled={status === "submitting"}>
+            <button type="submit" className="btn-2010-primary" disabled={status === "submitting"}>
               {status === "submitting" ? "Sending..." : buttonText}
             </button>
             <span className="contact-form-hint">

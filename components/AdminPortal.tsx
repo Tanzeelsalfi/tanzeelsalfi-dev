@@ -3,36 +3,37 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import {
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut,
+  sendPasswordResetEmail,
+  User as FirebaseUser,
+} from "firebase/auth";
+import { getFirebaseAuth, ADMIN_EMAIL } from "@/lib/firebase";
+import {
   PortfolioData,
   FeaturedProject,
   ArchiveProject,
   SkillItem,
   ExperienceItem,
+  ContactLead,
   initialPortfolioData,
   getPortfolioData,
   savePortfolioData,
   resetPortfolioData,
   getProjectHref,
 } from "@/lib/portfolio-data";
-
-const AUTH_KEY = "ts_portfolio_admin_auth";
-const CUSTOM_PASS_KEY = "ts_portfolio_admin_pass_v1";
-const DEFAULT_PASS_HASH = "265f28990a9b3498a2c8ae811dc3f4eaa7640d4b8c6445bab77b028e7d1837da";
-
-async function sha256Hex(input: string): Promise<string | null> {
-  try {
-    if (typeof window === "undefined" || !window.crypto || !window.crypto.subtle) {
-      return null;
-    }
-    const enc = new TextEncoder().encode(input);
-    const buf = await window.crypto.subtle.digest("SHA-256", enc);
-    return Array.from(new Uint8Array(buf))
-      .map((b) => b.toString(16).padStart(2, "0"))
-      .join("");
-  } catch {
-    return null;
-  }
-}
+import {
+  fetchFirestorePortfolio,
+  savePortfolioToFirestore,
+  saveProjectMarkdownToFirestore,
+  deleteProjectMarkdownFromFirestore,
+  seedPortfolioToFirestore,
+  subscribeContactLeads,
+  toggleContactLeadReadInFirestore,
+  deleteContactLeadInFirestore,
+  compressImageFileToDataUrl,
+} from "@/lib/firestore-portfolio";
 
 interface AdminPortalProps {
   defaultMarkdownBySlug: Record<string, string>;
@@ -55,19 +56,24 @@ interface EditingProjectState {
 }
 
 export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [username, setUsername] = useState("admin");
+  const [authUser, setAuthUser] = useState<FirebaseUser | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [loginInput, setLoginInput] = useState(ADMIN_EMAIL);
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState("");
-  const [rememberSession, setRememberSession] = useState(true);
+  const [authInfo, setAuthInfo] = useState("");
   const [isVerifying, setIsVerifying] = useState(false);
 
   const [portfolio, setPortfolio] = useState<PortfolioData>(initialPortfolioData);
+  const [leads, setLeads] = useState<ContactLead[]>([]);
+  const [syncStatus, setSyncStatus] = useState<"checking" | "synced" | "unseeded" | "error">("checking");
+  const [syncError, setSyncError] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
+
   const [activeTab, setActiveTab] = useState<
     "overview" | "projects" | "skills" | "experience" | "inbox" | "profile" | "banner" | "settings"
   >("overview");
   const [toastMessage, setToastMessage] = useState("");
-  const [newPasswordInput, setNewPasswordInput] = useState("");
 
   const fileInputProfileRef = useRef<HTMLInputElement>(null);
   const fileInputProjectRef = useRef<HTMLInputElement>(null);
@@ -79,78 +85,176 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
   const [editingSkill, setEditingSkill] = useState<SkillItem | null>(null);
   const [editingExp, setEditingExp] = useState<ExperienceItem | null>(null);
 
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem(AUTH_KEY) || sessionStorage.getItem(AUTH_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (parsed.authenticated && parsed.expires > Date.now()) {
-          setIsAuthenticated(true);
-        }
-      }
-    } catch {
-      // ignore invalid session storage
-    }
-    setPortfolio(getPortfolioData());
-  }, []);
-
   const showToast = (msg: string) => {
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(""), 3000);
+    setTimeout(() => setToastMessage(""), 3500);
+  };
+
+  useEffect(() => {
+    setPortfolio(getPortfolioData());
+    const auth = getFirebaseAuth();
+    if (!auth) {
+      setAuthLoading(false);
+      return;
+    }
+
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      setAuthUser(user);
+      setAuthLoading(false);
+      if (!user) return;
+
+      setSyncStatus("checking");
+      try {
+        const remote = await fetchFirestorePortfolio();
+        if (remote) {
+          setPortfolio(remote);
+          savePortfolioData(remote);
+          setSyncStatus("synced");
+        } else {
+          const localCurrent = getPortfolioData();
+          await seedPortfolioToFirestore(localCurrent, defaultMarkdownBySlug);
+          setPortfolio(localCurrent);
+          setSyncStatus("synced");
+          showToast("Initial portfolio data synced to Cloud Firestore.");
+        }
+      } catch (err) {
+        setSyncStatus("error");
+        setSyncError(err instanceof Error ? err.message : "Could not read Firestore.");
+      }
+    });
+
+    return () => unsubscribe();
+  }, [defaultMarkdownBySlug]);
+
+  useEffect(() => {
+    if (!authUser) {
+      setLeads([]);
+      return;
+    }
+    const unsub = subscribeContactLeads(
+      (remoteLeads) => setLeads(remoteLeads),
+      () => {
+        // Fallback to any locally stored leads if Firestore index/rules fail
+        setLeads(getPortfolioData().contactLeads || []);
+      }
+    );
+    return () => unsub();
+  }, [authUser]);
+
+  const resolveLoginEmail = (raw: string): string => {
+    const trimmed = raw.trim().toLowerCase();
+    if (trimmed === "admin" || trimmed === "tanzeel" || trimmed === "tanzeelsalfi") {
+      return ADMIN_EMAIL;
+    }
+    return raw.trim();
   };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError("");
+    setAuthInfo("");
     setIsVerifying(true);
+
     try {
-      const u = (username || "").trim().toLowerCase();
-      const p = (password || "").trim();
-      const validUser = u === "admin" || u === "tanzeel" || u === "tanzeelsalfi";
-
-      const customPass = localStorage.getItem(CUSTOM_PASS_KEY);
-      let validPass = false;
-
-      if (customPass) {
-        validPass = p === customPass;
-      } else {
-        const hashed = await sha256Hex(p);
-        validPass = p === "tabish@33" || hashed === DEFAULT_PASS_HASH;
+      const auth = getFirebaseAuth();
+      if (!auth) {
+        setAuthError("Firebase Auth can only run in the browser.");
+        return;
       }
 
-      if (validUser && validPass) {
-        const session = { authenticated: true, username: u, expires: Date.now() + 864e5 };
-        (rememberSession ? localStorage : sessionStorage).setItem(AUTH_KEY, JSON.stringify(session));
-        setIsAuthenticated(true);
-        setPassword("");
-        setPortfolio(getPortfolioData());
-      } else {
-        setAuthError("Invalid username or password.");
+      const email = resolveLoginEmail(loginInput);
+      const cred = await signInWithEmailAndPassword(auth, email, password);
+      if (cred.user.email !== ADMIN_EMAIL) {
+        await signOut(auth);
+        setAuthError(`Only ${ADMIN_EMAIL} is authorized as admin in Firestore security rules.`);
+        return;
       }
-    } catch {
-      setAuthError("Could not complete login. Check browser storage permissions.");
+      setPassword("");
+    } catch (err: unknown) {
+      const code = (err as { code?: string })?.code || "";
+      if (code === "auth/configuration-not-found" || code === "auth/operation-not-allowed") {
+        setAuthError(
+          "Firebase Authentication (Email/Password) is not enabled on project tanzeelsalfi-dev yet. Enable Email/Password in Firebase Console and add user " +
+            ADMIN_EMAIL +
+            "."
+        );
+      } else if (code === "auth/user-not-found" || code === "auth/invalid-credential" || code === "auth/wrong-password") {
+        setAuthError(
+          `Invalid credentials for ${resolveLoginEmail(loginInput)}. Check your Firebase Auth password or use "Send Password Reset Email" below.`
+        );
+      } else if (code === "auth/too-many-requests") {
+        setAuthError("Too many failed attempts. Wait a minute or send a password reset email.");
+      } else {
+        setAuthError((err as { message?: string })?.message || "Login failed.");
+      }
     } finally {
       setIsVerifying(false);
     }
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem(AUTH_KEY);
-    sessionStorage.removeItem(AUTH_KEY);
-    setIsAuthenticated(false);
+  const handlePasswordReset = async () => {
+    setAuthError("");
+    setAuthInfo("");
+    try {
+      const auth = getFirebaseAuth();
+      if (!auth) return;
+      const email = resolveLoginEmail(loginInput || ADMIN_EMAIL);
+      await sendPasswordResetEmail(auth, email);
+      setAuthInfo(`Password reset email sent to ${email}. Check your inbox (and spam folder).`);
+    } catch (err: unknown) {
+      const code = (err as { code?: string })?.code || "";
+      if (code === "auth/configuration-not-found" || code === "auth/operation-not-allowed") {
+        setAuthError(
+          "Enable Authentication → Sign-in method → Email/Password in Firebase Console first."
+        );
+      } else {
+        setAuthError((err as { message?: string })?.message || "Could not send password reset email.");
+      }
+    }
   };
 
-  const handleDeleteProject = (slug: string, isFeatured: boolean) => {
-    if (!confirm(`Delete project "${slug}"?`)) return;
-    const feat = isFeatured ? portfolio.featured.filter((p) => p.slug !== slug) : portfolio.featured;
-    const proj = !isFeatured ? portfolio.projects.filter((p) => p.slug !== slug) : portfolio.projects;
-    const updated = { ...portfolio, featured: feat, projects: proj };
+  const handleLogout = async () => {
+    const auth = getFirebaseAuth();
+    if (auth) {
+      await signOut(auth);
+    }
+  };
+
+  const persistUpdate = async (updated: PortfolioData, successToast: string) => {
     setPortfolio(updated);
     savePortfolioData(updated);
-    showToast(`Project "${slug}" deleted.`);
+    setIsSaving(true);
+    try {
+      await savePortfolioToFirestore(updated);
+      setSyncStatus("synced");
+      setSyncError("");
+      showToast(successToast);
+    } catch (err) {
+      setSyncStatus("error");
+      const msg = err instanceof Error ? err.message : "Failed to save to Firestore.";
+      setSyncError(msg);
+      showToast(`Saved locally, but Firestore sync failed: ${msg}`);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
-  if (!isAuthenticated) {
+  const handleDeleteProject = async (slug: string, isFeatured: boolean) => {
+    if (!confirm(`Delete project "${slug}" permanently from live site?`)) return;
+    const feat = isFeatured ? portfolio.featured.filter((p) => p.slug !== slug) : portfolio.featured;
+    const proj = !isFeatured ? portfolio.projects.filter((p) => p.slug !== slug) : portfolio.projects;
+    const nextMarkdown = { ...portfolio.customMarkdown };
+    delete nextMarkdown[slug];
+    const updated = { ...portfolio, featured: feat, projects: proj, customMarkdown: nextMarkdown };
+    await persistUpdate(updated, `Project "${slug}" deleted from live site.`);
+    try {
+      await deleteProjectMarkdownFromFirestore(slug);
+    } catch {
+      // ignore if doc didn't exist
+    }
+  };
+
+  if (authLoading) {
     return (
       <div className="page-frame">
         <header className="site-banner">
@@ -161,7 +265,30 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                   <span className="brand-prompt">~/admin</span>
                   <span>{portfolio.profile.name}</span>
                 </Link>
-                <p className="brand-subtitle">Control Panel &mdash; Authentication Required</p>
+                <p className="brand-subtitle">Control Panel</p>
+              </div>
+            </div>
+          </div>
+        </header>
+        <main className="admin-main">
+          <p>Checking session...</p>
+        </main>
+      </div>
+    );
+  }
+
+  if (!authUser) {
+    return (
+      <div className="page-frame">
+        <header className="site-banner">
+          <div className="banner-inner">
+            <div className="banner-top">
+              <div className="brand-block">
+                <Link className="brand-title" href="/">
+                  <span className="brand-prompt">~/admin</span>
+                  <span>{portfolio.profile.name}</span>
+                </Link>
+                <p className="brand-subtitle">Control Panel &mdash; Firebase Authentication</p>
               </div>
               <Link href="/" className="btn-2008-secondary">
                 &laquo; Back to Site
@@ -174,25 +301,39 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
           <div className="admin-login-wrap">
             <h1>Admin Login</h1>
             <p className="admin-login-subtitle">
-              Sign in with username <code>admin</code> (or <code>tanzeel</code>) and your admin password.
+              Sign in with <code>{ADMIN_EMAIL}</code> (or type <code>admin</code>) to edit the live site directly in
+              Cloud Firestore.
             </p>
 
             {authError && (
               <div className="contact-form-error" style={{ marginBottom: "10px" }}>
-                {authError}
+                {authError}{" "}
+                <a
+                  href="https://console.firebase.google.com/project/tanzeelsalfi-dev/authentication/users"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Open Firebase Auth Console &raquo;
+                </a>
+              </div>
+            )}
+
+            {authInfo && (
+              <div className="contact-form-success" style={{ marginBottom: "10px" }}>
+                {authInfo}
               </div>
             )}
 
             <form onSubmit={handleLogin} className="contact-form">
               <div className="form-group">
-                <label htmlFor="admin-user">Username:</label>
+                <label htmlFor="admin-user">Admin Email or Username:</label>
                 <input
                   id="admin-user"
                   type="text"
                   required
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder="admin"
+                  value={loginInput}
+                  onChange={(e) => setLoginInput(e.target.value)}
+                  placeholder={ADMIN_EMAIL}
                 />
               </div>
               <div className="form-group">
@@ -203,22 +344,16 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter password"
+                  placeholder="Enter your Firebase Auth password"
                 />
               </div>
-              <label style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", cursor: "pointer" }}>
-                <input
-                  type="checkbox"
-                  checked={rememberSession}
-                  onChange={(e) => setRememberSession(e.target.checked)}
-                />
-                Keep me logged in for 24 hours
-              </label>
               <div className="contact-form-footer">
                 <button type="submit" className="btn-2008" disabled={isVerifying}>
-                  {isVerifying ? "Checking..." : "Log In"}
+                  {isVerifying ? "Signing in..." : "Sign In"}
                 </button>
-                <Link href="/">Return to homepage</Link>
+                <button type="button" className="btn-2008-secondary" onClick={handlePasswordReset}>
+                  Reset Password
+                </button>
               </div>
             </form>
           </div>
@@ -236,30 +371,22 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
     );
   }
 
-  const unreadLeadsCount = portfolio.contactLeads.filter((l) => !l.read).length;
+  const unreadLeadsCount = leads.filter((l) => !l.read).length;
 
   return (
     <div className="page-frame">
       <input
         type="file"
         ref={fileInputProfileRef}
-        onChange={(e) => {
+        onChange={async (e) => {
           const file = e.target.files?.[0];
           if (!file) return;
-          const reader = new FileReader();
-          reader.onload = (ev) => {
-            const res = ev.target?.result as string;
-            if (res) {
-              const updated = {
-                ...portfolio,
-                profile: { ...portfolio.profile, profileImage: res },
-              };
-              setPortfolio(updated);
-              savePortfolioData(updated);
-              showToast("Profile picture updated.");
-            }
+          const compressed = await compressImageFileToDataUrl(file, 600);
+          const updated = {
+            ...portfolio,
+            profile: { ...portfolio.profile, profileImage: compressed },
           };
-          reader.readAsDataURL(file);
+          await persistUpdate(updated, "Profile photo updated live.");
         }}
         accept="image/*"
         className="hidden"
@@ -270,17 +397,19 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
         onChange={(e) => {
           const file = e.target.files?.[0];
           if (!file) return;
+          if (file.size > 650000) {
+            alert("PDF/file is over 650 KB for a Firestore document. Host the PDF and paste its URL instead.");
+            return;
+          }
           const reader = new FileReader();
-          reader.onload = (ev) => {
+          reader.onload = async (ev) => {
             const res = ev.target?.result as string;
             if (res) {
               const updated = {
                 ...portfolio,
                 profile: { ...portfolio.profile, resumeUrl: res },
               };
-              setPortfolio(updated);
-              savePortfolioData(updated);
-              showToast("Resume file saved.");
+              await persistUpdate(updated, "Resume saved live.");
             }
           };
           reader.readAsDataURL(file);
@@ -291,18 +420,12 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
       <input
         type="file"
         ref={fileInputProjectRef}
-        onChange={(e) => {
+        onChange={async (e) => {
           const file = e.target.files?.[0];
           if (!file || !editingProject) return;
-          const reader = new FileReader();
-          reader.onload = (ev) => {
-            const res = ev.target?.result as string;
-            if (res) {
-              setEditingProject((prev) => (prev ? { ...prev, image: res } : null));
-              showToast("Project image loaded.");
-            }
-          };
-          reader.readAsDataURL(file);
+          const compressed = await compressImageFileToDataUrl(file, 640);
+          setEditingProject((prev) => (prev ? { ...prev, image: compressed } : null));
+          showToast("Project graphic compressed & ready to save.");
         }}
         accept="image/*"
         className="hidden"
@@ -310,18 +433,12 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
       <input
         type="file"
         ref={fileInputSkillRef}
-        onChange={(e) => {
+        onChange={async (e) => {
           const file = e.target.files?.[0];
           if (!file || !editingSkill) return;
-          const reader = new FileReader();
-          reader.onload = (ev) => {
-            const res = ev.target?.result as string;
-            if (res) {
-              setEditingSkill((prev) => (prev ? { ...prev, icon: res } : null));
-              showToast("Skill icon loaded.");
-            }
-          };
-          reader.readAsDataURL(file);
+          const compressed = await compressImageFileToDataUrl(file, 256);
+          setEditingSkill((prev) => (prev ? { ...prev, icon: compressed } : null));
+          showToast("Skill icon ready to save.");
         }}
         accept="image/*"
         className="hidden"
@@ -333,7 +450,7 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
           const file = e.target.files?.[0];
           if (!file) return;
           const reader = new FileReader();
-          reader.onload = (ev) => {
+          reader.onload = async (ev) => {
             try {
               const text = ev.target?.result as string;
               const parsed = JSON.parse(text) as PortfolioData;
@@ -341,11 +458,13 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                 alert("Invalid portfolio JSON backup file.");
                 return;
               }
+              await seedPortfolioToFirestore(parsed, defaultMarkdownBySlug);
               setPortfolio(parsed);
               savePortfolioData(parsed);
-              showToast("Backup JSON imported.");
+              setSyncStatus("synced");
+              showToast("Backup JSON imported and published to Firestore.");
             } catch {
-              alert("Failed to parse JSON file.");
+              alert("Failed to import JSON backup.");
             }
           };
           reader.readAsText(file);
@@ -364,7 +483,16 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                 <span className="brand-prompt">~/admin</span>
                 <span>{portfolio.profile.name} &mdash; Control Panel</span>
               </Link>
-              <p className="brand-subtitle">Manage projects, stack, work history, profile, and contact leads</p>
+              <p className="brand-subtitle">
+                Signed in as {authUser.email} &middot;{" "}
+                {isSaving
+                  ? "Saving to Firestore..."
+                  : syncStatus === "synced"
+                  ? "Live Firestore sync active"
+                  : syncStatus === "error"
+                  ? "Firestore sync error"
+                  : "Connecting..."}
+              </p>
             </div>
             <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
               <Link href="/" target="_blank" className="btn-2008-secondary">
@@ -411,10 +539,15 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
       </header>
 
       <main className="admin-main">
+        {syncStatus === "error" && (
+          <div className="contact-form-error" style={{ marginBottom: "14px" }}>
+            <strong>Firestore sync error:</strong> {syncError}
+          </div>
+        )}
+
         <div className="admin-notice">
-          <strong>Note:</strong> Edits save immediately to this browser&apos;s <code>localStorage</code> for instant
-          testing. Because this site is statically exported to Firebase Hosting, use <strong>Data &amp; Auth &rarr; Export
-          JSON</strong> when you want to commit permanent changes to the repository.
+          <strong>Live Cloud Sync:</strong> Saves write directly to Cloud Firestore (<code>tanzeelsalfi-dev</code>)
+          and update the public site immediately for all visitors across all devices.
         </div>
 
         {activeTab === "overview" && (
@@ -434,7 +567,7 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
               </button>
               <button type="button" className="admin-stat-box" onClick={() => setActiveTab("inbox")}>
                 <span className="admin-stat-label">Contact Leads</span>
-                <span className="admin-stat-value">{portfolio.contactLeads.length}</span>
+                <span className="admin-stat-value">{leads.length}</span>
                 <span className="admin-stat-note">
                   {unreadLeadsCount > 0 ? `${unreadLeadsCount} unread` : "None unread"}
                 </span>
@@ -478,7 +611,7 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                   Edit Profile &amp; Bio
                 </button>
                 <button type="button" className="btn-2008-secondary" onClick={() => setActiveTab("settings")}>
-                  Export / Reset Data
+                  Backup &amp; Firestore Sync
                 </button>
               </div>
             </div>
@@ -490,8 +623,8 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                   Open Inbox &raquo;
                 </button>
               </div>
-              {portfolio.contactLeads.length === 0 ? (
-                <p style={{ margin: 0, color: "#5b6774" }}>No contact submissions stored in this browser yet.</p>
+              {leads.length === 0 ? (
+                <p style={{ margin: 0, color: "#5b6774" }}>No contact submissions yet.</p>
               ) : (
                 <div className="table-wrap">
                   <table className="archive-table">
@@ -504,7 +637,7 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                       </tr>
                     </thead>
                     <tbody>
-                      {portfolio.contactLeads.slice(0, 5).map((lead) => (
+                      {leads.slice(0, 5).map((lead) => (
                         <tr key={lead.id}>
                           <td style={{ whiteSpace: "nowrap" }}>{lead.date}</td>
                           <td>
@@ -748,15 +881,13 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                         type="button"
                         className="admin-btn-danger"
                         style={{ padding: "2px 8px", fontSize: "11px" }}
-                        onClick={() => {
+                        onClick={async () => {
                           if (!confirm(`Delete skill "${skill.name}"?`)) return;
                           const updated = {
                             ...portfolio,
                             skills: portfolio.skills.filter((s) => s.id !== skill.id),
                           };
-                          setPortfolio(updated);
-                          savePortfolioData(updated);
-                          showToast("Skill deleted.");
+                          await persistUpdate(updated, "Skill deleted from live site.");
                         }}
                       >
                         Delete
@@ -792,7 +923,7 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
               </div>
 
               {portfolio.experience.map((exp) => (
-                <div key={exp.id} className="exp-entry">
+                <div key={exp.id} className="exp-entry" style={{ marginBottom: "10px" }}>
                   <div className="exp-top">
                     <h3>
                       {exp.role} &mdash; {exp.company}
@@ -811,15 +942,13 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                         type="button"
                         className="admin-btn-danger"
                         style={{ padding: "2px 8px", fontSize: "11px" }}
-                        onClick={() => {
+                        onClick={async () => {
                           if (!confirm("Delete this work experience entry?")) return;
                           const updated = {
                             ...portfolio,
                             experience: portfolio.experience.filter((item) => item.id !== exp.id),
                           };
-                          setPortfolio(updated);
-                          savePortfolioData(updated);
-                          showToast("Experience entry deleted.");
+                          await persistUpdate(updated, "Experience entry deleted.");
                         }}
                       >
                         Delete
@@ -837,10 +966,9 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
 
             <form
               className="admin-panel"
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault();
-                savePortfolioData(portfolio);
-                showToast("Education saved.");
+                await persistUpdate(portfolio, "Education updated live.");
               }}
             >
               <div className="admin-panel-head">
@@ -893,8 +1021,8 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                 </div>
               </div>
               <div style={{ marginTop: "12px" }}>
-                <button type="submit" className="btn-2008">
-                  Save Education
+                <button type="submit" className="btn-2008" disabled={isSaving}>
+                  {isSaving ? "Saving..." : "Save Education"}
                 </button>
               </div>
             </form>
@@ -904,14 +1032,14 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
         {activeTab === "inbox" && (
           <div className="admin-panel">
             <div className="admin-panel-head">
-              <h2>Contact Inbox ({portfolio.contactLeads.length})</h2>
+              <h2>Contact Inbox ({leads.length})</h2>
             </div>
 
-            {portfolio.contactLeads.length === 0 ? (
+            {leads.length === 0 ? (
               <p style={{ margin: 0, color: "#5b6774" }}>No messages in inbox.</p>
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-                {portfolio.contactLeads.map((lead) => (
+                {leads.map((lead) => (
                   <div
                     key={lead.id}
                     style={{
@@ -938,15 +1066,8 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                           type="button"
                           className="btn-2008-secondary"
                           style={{ padding: "2px 8px", fontSize: "11px" }}
-                          onClick={() => {
-                            const updated = {
-                              ...portfolio,
-                              contactLeads: portfolio.contactLeads.map((l) =>
-                                l.id === lead.id ? { ...l, read: !l.read } : l
-                              ),
-                            };
-                            setPortfolio(updated);
-                            savePortfolioData(updated);
+                          onClick={async () => {
+                            await toggleContactLeadReadInFirestore(lead.id, !lead.read);
                           }}
                         >
                           {lead.read ? "Mark Unread" : "Mark Read"}
@@ -955,13 +1076,8 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                           type="button"
                           className="admin-btn-danger"
                           style={{ padding: "2px 8px", fontSize: "11px" }}
-                          onClick={() => {
-                            const updated = {
-                              ...portfolio,
-                              contactLeads: portfolio.contactLeads.filter((l) => l.id !== lead.id),
-                            };
-                            setPortfolio(updated);
-                            savePortfolioData(updated);
+                          onClick={async () => {
+                            await deleteContactLeadInFirestore(lead.id);
                             showToast("Message deleted.");
                           }}
                         >
@@ -980,10 +1096,9 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
         {activeTab === "profile" && (
           <form
             className="admin-panel"
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
-              savePortfolioData(portfolio);
-              showToast("Profile details saved.");
+              await persistUpdate(portfolio, "Profile updated live.");
             }}
           >
             <div className="admin-panel-head">
@@ -1142,8 +1257,8 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
             </div>
 
             <div style={{ marginTop: "12px" }}>
-              <button type="submit" className="btn-2008">
-                Save Profile
+              <button type="submit" className="btn-2008" disabled={isSaving}>
+                {isSaving ? "Saving..." : "Save Profile"}
               </button>
             </div>
           </form>
@@ -1152,10 +1267,9 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
         {activeTab === "banner" && (
           <form
             className="admin-panel"
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
-              savePortfolioData(portfolio);
-              showToast("Banner settings saved.");
+              await persistUpdate(portfolio, "Banner updated live.");
             }}
           >
             <div className="admin-panel-head">
@@ -1220,8 +1334,8 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
             </div>
 
             <div style={{ marginTop: "12px" }}>
-              <button type="submit" className="btn-2008">
-                Save Banner
+              <button type="submit" className="btn-2008" disabled={isSaving}>
+                {isSaving ? "Saving..." : "Save Banner"}
               </button>
             </div>
           </form>
@@ -1231,17 +1345,31 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
           <div>
             <div className="admin-panel">
               <div className="admin-panel-head">
-                <h2>Backup &amp; Restore Data</h2>
+                <h2>Firestore Sync &amp; JSON Backups</h2>
               </div>
               <p style={{ margin: "0 0 10px" }}>
-                Export your current portfolio edits to JSON or import a previously saved backup.
+                Signed in as <strong>{authUser.email}</strong>. You can force-sync defaults to Firestore, export a JSON
+                backup, or import a backup file.
               </p>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
                 <button
                   type="button"
                   className="btn-2008"
+                  onClick={async () => {
+                    await seedPortfolioToFirestore(portfolio, defaultMarkdownBySlug);
+                    setSyncStatus("synced");
+                    showToast("Synced all data and case studies to Firestore.");
+                  }}
+                >
+                  Sync Current State to Firestore
+                </button>
+                <button
+                  type="button"
+                  className="btn-2008-secondary"
                   onClick={() => {
-                    const blob = new Blob([JSON.stringify(portfolio, null, 2)], { type: "application/json" });
+                    const blob = new Blob([JSON.stringify({ ...portfolio, contactLeads: leads }, null, 2)], {
+                      type: "application/json",
+                    });
                     const url = URL.createObjectURL(blob);
                     const a = document.createElement("a");
                     a.href = url;
@@ -1263,66 +1391,40 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                 <button
                   type="button"
                   className="admin-btn-danger"
-                  onClick={() => {
-                    if (confirm("Reset all browser-saved edits back to default repository data?")) {
+                  onClick={async () => {
+                    if (confirm("Reset live Firestore & local state back to repository defaults?")) {
                       resetPortfolioData();
-                      setPortfolio(getPortfolioData());
-                      showToast("Reset to default data.");
+                      await seedPortfolioToFirestore(initialPortfolioData, defaultMarkdownBySlug);
+                      setPortfolio(initialPortfolioData);
+                      showToast("Reset live Firestore to defaults.");
                     }
                   }}
                 >
-                  Reset to Defaults
+                  Reset Live Site to Defaults
                 </button>
               </div>
             </div>
 
-            <form
-              className="admin-panel"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (newPasswordInput.trim().length < 4) {
-                  alert("Password must be at least 4 characters.");
-                  return;
-                }
-                localStorage.setItem(CUSTOM_PASS_KEY, newPasswordInput.trim());
-                setNewPasswordInput("");
-                showToast("Local admin password updated for this browser.");
-              }}
-            >
+            <div className="admin-panel">
               <div className="admin-panel-head">
-                <h2>Browser Admin Password Override</h2>
+                <h2>Account &amp; Password</h2>
               </div>
-              <p style={{ margin: "0 0 10px", fontSize: "12px", color: "#5b6774" }}>
-                Default credentials are username <code>admin</code> (or <code>tanzeel</code>) and password{" "}
-                <code>tabish@33</code>. You can set a browser-local override below or clear it back to default.
+              <p style={{ margin: "0 0 10px" }}>
+                Authentication is managed by Firebase Auth for <code>{authUser.email}</code>.
               </p>
-              <div className="admin-form-grid">
-                <div className="form-group">
-                  <label>New Browser Password:</label>
-                  <input
-                    type="password"
-                    value={newPasswordInput}
-                    onChange={(e) => setNewPasswordInput(e.target.value)}
-                    placeholder="Minimum 4 characters"
-                  />
-                </div>
-              </div>
-              <div style={{ display: "flex", gap: "8px", marginTop: "10px" }}>
-                <button type="submit" className="btn-2008">
-                  Save Password Override
-                </button>
-                <button
-                  type="button"
-                  className="btn-2008-secondary"
-                  onClick={() => {
-                    localStorage.removeItem(CUSTOM_PASS_KEY);
-                    showToast("Reverted to default password.");
-                  }}
-                >
-                  Revert to Default
-                </button>
-              </div>
-            </form>
+              <button
+                type="button"
+                className="btn-2008-secondary"
+                onClick={async () => {
+                  const auth = getFirebaseAuth();
+                  if (!auth || !authUser.email) return;
+                  await sendPasswordResetEmail(auth, authUser.email);
+                  showToast(`Password reset email sent to ${authUser.email}.`);
+                }}
+              >
+                Send Password Reset Email
+              </button>
+            </div>
           </div>
         )}
 
@@ -1338,7 +1440,7 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
 
               <div className="admin-modal-body">
                 <form
-                  onSubmit={(e) => {
+                  onSubmit={async (e) => {
                     e.preventDefault();
                     const slug = editingProject.slug.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-");
                     const customMd = { ...portfolio.customMarkdown };
@@ -1415,10 +1517,17 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                       projects: updatedProjects,
                       customMarkdown: customMd,
                     };
-                    setPortfolio(updated);
-                    savePortfolioData(updated);
+
+                    if (editingProject.markdown.trim()) {
+                      try {
+                        await saveProjectMarkdownToFirestore(slug, editingProject.markdown);
+                      } catch {
+                        // persistUpdate will report sync state
+                      }
+                    }
+
+                    await persistUpdate(updated, "Project saved live.");
                     setEditingProject(null);
-                    showToast("Project saved.");
                   }}
                   className="contact-form"
                 >
@@ -1545,8 +1654,8 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                     <button type="button" className="btn-2008-secondary" onClick={() => setEditingProject(null)}>
                       Cancel
                     </button>
-                    <button type="submit" className="btn-2008">
-                      Save Project
+                    <button type="submit" className="btn-2008" disabled={isSaving}>
+                      {isSaving ? "Saving..." : "Save Project"}
                     </button>
                   </div>
                 </form>
@@ -1566,17 +1675,15 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
               </div>
               <div className="admin-modal-body">
                 <form
-                  onSubmit={(e) => {
+                  onSubmit={async (e) => {
                     e.preventDefault();
                     const exists = portfolio.skills.some((s) => s.id === editingSkill.id);
                     const updatedSkills = exists
                       ? portfolio.skills.map((s) => (s.id === editingSkill.id ? editingSkill : s))
                       : [...portfolio.skills, editingSkill];
                     const updated = { ...portfolio, skills: updatedSkills };
-                    setPortfolio(updated);
-                    savePortfolioData(updated);
+                    await persistUpdate(updated, "Skill saved live.");
                     setEditingSkill(null);
-                    showToast("Skill saved.");
                   }}
                   className="contact-form"
                 >
@@ -1620,8 +1727,8 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                     <button type="button" className="btn-2008-secondary" onClick={() => setEditingSkill(null)}>
                       Cancel
                     </button>
-                    <button type="submit" className="btn-2008">
-                      Save Skill
+                    <button type="submit" className="btn-2008" disabled={isSaving}>
+                      {isSaving ? "Saving..." : "Save Skill"}
                     </button>
                   </div>
                 </form>
@@ -1641,17 +1748,15 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
               </div>
               <div className="admin-modal-body">
                 <form
-                  onSubmit={(e) => {
+                  onSubmit={async (e) => {
                     e.preventDefault();
                     const exists = portfolio.experience.some((x) => x.id === editingExp.id);
                     const updatedExp = exists
                       ? portfolio.experience.map((x) => (x.id === editingExp.id ? editingExp : x))
                       : [...portfolio.experience, editingExp];
                     const updated = { ...portfolio, experience: updatedExp };
-                    setPortfolio(updated);
-                    savePortfolioData(updated);
+                    await persistUpdate(updated, "Experience saved live.");
                     setEditingExp(null);
-                    showToast("Experience saved.");
                   }}
                   className="contact-form"
                 >
@@ -1702,8 +1807,8 @@ export function AdminPortal({ defaultMarkdownBySlug }: AdminPortalProps) {
                     <button type="button" className="btn-2008-secondary" onClick={() => setEditingExp(null)}>
                       Cancel
                     </button>
-                    <button type="submit" className="btn-2008">
-                      Save Role
+                    <button type="submit" className="btn-2008" disabled={isSaving}>
+                      {isSaving ? "Saving..." : "Save Role"}
                     </button>
                   </div>
                 </form>

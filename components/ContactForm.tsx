@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { addContactLead } from "@/lib/portfolio-data";
+import { submitContactLeadToFirestore } from "@/lib/firestore-portfolio";
 
 interface ContactFormProps {
   recipientEmail?: string;
@@ -33,6 +34,11 @@ export function ContactForm({
 
     if (name && email && message) {
       addContactLead({ name, email, message });
+      try {
+        await submitContactLeadToFirestore({ name, email, message });
+      } catch {
+        // Keep local lead and still continue email delivery
+      }
     }
 
     try {
@@ -46,7 +52,7 @@ export function ContactForm({
           name,
           email,
           message,
-          _subject: `Portfolio Inquiry from ${name} (${email})`,
+          _subject: `New Portfolio Inquiry from ${name} (${email})`,
           _template: "table",
           _captcha: "false",
         }),
@@ -82,7 +88,7 @@ export function ContactForm({
         <div className="contact-form-success">
           <h3>Message Sent</h3>
           <p>
-            Thanks for writing. Your message was sent to <strong>{recipientEmail}</strong>.
+            Thanks for writing. Your message was saved and sent to <strong>{recipientEmail}</strong>.
           </p>
           <button type="button" className="btn-2008-secondary" onClick={() => setStatus("idle")}>
             Send another message
@@ -92,8 +98,8 @@ export function ContactForm({
         <div className="contact-form-success">
           <h3>Message Recorded</h3>
           <p>
-            FormSubmit needs one-time activation in <strong>{recipientEmail}</strong>. You can also send directly via
-            your email client:
+            Your message is saved to the inbox. FormSubmit needs one-time activation in{" "}
+            <strong>{recipientEmail}</strong>, or you can send via your email client:
           </p>
           <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginTop: "8px" }}>
             <a href={mailtoUrl} className="btn-2008">
